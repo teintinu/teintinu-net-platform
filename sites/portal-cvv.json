@@ -30,7 +30,7 @@
       "baseBuildCommand": "bun run --filter portal-frontend build",
       "packageManager": "bun",
       "nodeVersion": 22,
-      "env": ["VITE_WS_URL"]
+      "env": ["VITE_WS_URL", "VITE_GOOGLE_CLIENT_ID"]
     }
   },
   "backend": {

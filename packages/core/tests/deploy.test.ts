@@ -153,11 +153,14 @@ describe("requisitos de ambiente do BFF", () => {
     const portal = sites.find((site) => site.id === "portal-cvv")!;
     expect(bffEnvironmentRequirements(ecovila, "dev").required).not.toContain("BFF_DEV_LOGIN_TOKEN");
     expect(bffEnvironmentRequirements(portal, "dev").required).not.toContain("BFF_DEV_LOGIN_TOKEN");
+    expect(bffEnvironmentRequirements(portal, "dev").required).toContain("VITE_GOOGLE_CLIENT_ID");
+    expect(bffEnvironmentRequirements(portal, "production").required).toContain("VITE_GOOGLE_CLIENT_ID");
     const withSession = structuredClone(portal);
     withSession.routes.push({ id: "session", method: "GET", path: "/api/session", service: "portal-core", auth: "session" });
     const dev = bffEnvironmentRequirements(withSession, "dev");
     expect(dev.required).toContain("BFF_DEV_LOGIN_TOKEN");
     expect(dev.required).toContain("VITE_WS_URL");
+    expect(dev.required).toContain("VITE_GOOGLE_CLIENT_ID");
     expect(dev.required).not.toContain("OIDC_CLIENT_SECRET");
     const production = bffEnvironmentRequirements(withSession, "production");
     expect(production.required).toEqual(expect.arrayContaining(["OIDC_ISSUER", "OIDC_CLIENT_ID", "OIDC_CLIENT_SECRET"]));

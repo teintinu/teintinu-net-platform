@@ -120,6 +120,13 @@ Quando os BFFs de `dev` forem implantados, os nomes previstos são:
 - `VITE_WS_URL` (Portal CVV): URL `wss://.../ws` do WebSocket de dev, obrigatória
   no build do frontend. O valor de dev é
   `wss://ws-portal-cvv-dev.teintinu.com/ws`; o deploy valida apenas o nome.
+- `VITE_GOOGLE_CLIENT_ID` (Portal CVV): Client ID público de um OAuth 2.0 Web
+  Client do Google, obrigatório no build do frontend para o botão “Entrar com
+  Google”. Não é segredo, mas precisa existir no hPanel **antes do build**,
+  porque o Vite grava o valor no bundle. O cliente OAuth precisa ter
+  `https://dev.portal-cvv.teintinu.com` (e, em produção,
+  `https://portal-cvv.teintinu.com`) em “Origens JavaScript autorizadas”; sem
+  isso o login falha com erro de origem mesmo com o client ID presente.
 
 Todos os valores ficam no hPanel ou no Kubernetes Secret do namespace de dev —
 nunca no Git, nunca nas tools do DSH. `BFF_GATEWAY_TOKEN`, `BFF_SESSION_SECRET`
