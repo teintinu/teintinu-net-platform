@@ -239,6 +239,37 @@ describe("BFF Hostinger", () => {
     });
   });
 
+  test("ticket anônimo fica restrito ao dev e ao manifesto que o autoriza", async () => {
+    let captured: unknown;
+    const runtime = createBffRuntime({
+      config: { ...config, ticket: { method: "GET", path: "/ws" }, allowAnonymousTicket: true },
+      backendBaseUrl: "https://gateway.test",
+      gatewayToken,
+      sessionSecret,
+      edgeIdentitySecret: identitySecret,
+      devLoginToken: devToken,
+      now: () => 1_900_000_000_000,
+      ticketIssuer: async (input) => {
+        captured = input;
+        return { ticket: "ticket-anonimo" };
+      },
+    });
+    const ok = await runtime.handle(request("/__session/ticket", {
+      method: "POST",
+      headers: { origin },
+    }));
+    expect(ok.status).toBe(200);
+    expect(await ok.json()).toEqual({ ticket: "ticket-anonimo" });
+    expect(captured).toMatchObject({ user: { sub: "anonymous", roles: [] } });
+    expect(() => validateSiteConfig({
+      ...config,
+      environment: "production",
+      publicOrigin: "https://ecovila.teintinu.com",
+      allowDevLogin: false,
+      allowAnonymousTicket: true,
+    })).toThrow("ticket anônimo só existe em dev");
+  });
+
   test("ticket emitido pelo BFF é aceito uma vez no edge-auth para /ws", async () => {
     const edge = createEdgeAuthHandler({
       ticketTtlSeconds: 60,

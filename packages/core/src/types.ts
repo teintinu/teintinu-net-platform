@@ -37,6 +37,8 @@ export interface RouteSpec {
 export interface BffSpec {
   runtime: "bun";
   secrets: string[];
+  /** Permite que o dev emita ticket de WebSocket sem sessão BFF, pois o app autentica no próprio protocolo. Nunca vale em produção. */
+  allowAnonymousTicketInDev?: boolean;
   /** Como o BFF e o frontend são montados no build gerenciado do Hostinger. */
   build: {
     rootDirectory: string;

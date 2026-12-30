@@ -28,6 +28,8 @@ export interface BffSiteConfig {
   publicOrigin: string;
   routes: BffRoute[];
   allowDevLogin?: boolean;
+  /** Em dev, permite ticket de WS sem sessão BFF quando o app autentica no protocolo. */
+  allowAnonymousTicket?: boolean;
   /** Rota de WebSocket/ticket emitida pelo edge-auth para esta sessão. */
   ticket?: BffTicketRoute;
   /** Caminho relativo ao diretório de execução do BFF. */
@@ -125,6 +127,9 @@ export function validateSiteConfig(value: unknown): BffSiteConfig {
     routes.push(route as BffRoute);
   }
   if (config.allowDevLogin === true && config.environment !== "dev") throw new BffConfigError("login de desenvolvimento só existe em dev");
+  if (config.allowAnonymousTicket === true && config.environment !== "dev") {
+    throw new BffConfigError("ticket anônimo só existe em dev");
+  }
   if (config.staticRoot !== undefined &&
     (typeof config.staticRoot !== "string" || config.staticRoot.length === 0 || config.staticRoot.startsWith("/") ||
       config.staticRoot.includes("..") || config.staticRoot.includes("\\"))) {
@@ -143,6 +148,7 @@ export function validateSiteConfig(value: unknown): BffSiteConfig {
   return {
     schemaVersion: 1, site: config.site, environment: config.environment, publicOrigin, routes,
     allowDevLogin: config.allowDevLogin === true,
+    allowAnonymousTicket: config.allowAnonymousTicket === true,
     ...(config.ticket ? { ticket: { method: config.ticket.method, path: config.ticket.path } } : {}),
     ...(config.staticRoot ? { staticRoot: config.staticRoot } : {}),
   };
@@ -488,12 +494,13 @@ export function createBffRuntime(options: BffRuntimeOptions): { handle(request: 
         if (!config.ticket) return json(404, { error: "rota não encontrada" });
         if (!originAllowed(request)) return json(403, { error: "origem não permitida" });
         const sessionUser = await readSession(request);
-        if (!sessionUser) return json(401, { error: "sessão ausente ou expirada" });
+        if (!sessionUser && !config.allowAnonymousTicket) return json(401, { error: "sessão ausente ou expirada" });
+        const ticketUser = sessionUser ?? { sub: "anonymous", roles: [] };
         if (!options.ticketIssuer) return json(503, { error: "emissor de ticket indisponível" });
         try {
           const issued = await options.ticketIssuer({
             consumerId: `${config.site}-${config.environment}-bff`,
-            user: sessionUser,
+            user: ticketUser,
             route: config.ticket,
           });
           if (!issued.ticket) return json(502, { error: "ticket vazio do emissor" });

@@ -21,6 +21,7 @@
   },
   "bff": {
     "runtime": "bun",
+    "allowAnonymousTicketInDev": true,
     "secrets": ["BFF_GATEWAY_TOKEN", "BFF_SESSION_SECRET", "EDGE_IDENTITY_SECRET", "OIDC_CLIENT_SECRET"],
     "build": {
       "rootDirectory": "portal",

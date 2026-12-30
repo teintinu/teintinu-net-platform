@@ -38,6 +38,7 @@ export function buildBffSiteConfig(
     publicOrigin: `https://${site.environments[environment].hostname}`,
     routes,
     allowDevLogin: environment === "dev" && routes.some((route) => route.auth === "session"),
+    allowAnonymousTicket: environment === "dev" && site.bff.allowAnonymousTicketInDev === true,
     ...(ticket ? { ticket } : {}),
     ...(options.staticRoot ? { staticRoot: options.staticRoot } : {}),
   };

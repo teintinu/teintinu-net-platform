@@ -28,11 +28,12 @@
 - BFF Bun sem estado: Allowlist do manifesto, proxy das rotas declaradas, sessão HMAC, CSRF por `Origin`, remoção de cookie/headers de identidade do cliente, login sintético apenas em `dev`, asserção de identidade curta, SPA e health/ready;
 - OIDC de produção implementado e testado com provedor falso, incluindo PKCE, JWKS, `iss`/`aud`/`exp`/`nonce` e allowlist;
 - ticket de WebSocket: BFF expõe `POST /__session/ticket`; edge-auth valida token de serviço, emite ticket curto de uso único e o frontend o envia em `wss://.../ws?ticket=`;
+- no Portal CVV dev, o ticket pode ser emitido sem sessão BFF (`allowAnonymousTicketInDev` no manifesto), porque a autenticação do portal acontece dentro do próprio protocolo WebSocket; produção continua exigindo sessão BFF/OIDC. O cliente do portal reconhece hostnames `ws-*` além de `ws.*`;
 - edge-auth em Bun com token de serviço, Allowlist por rota, ticket, asserção de identidade e headers de usuário; `config.json` usa hashes SHA-256 e segredo de identidade por consumidor;
 - manifests Kubernetes de `cloudflared`, `edge-auth`, middlewares Traefik e isolamento de dev;
 - workflows GitHub Actions de deploy/rollback, CI, imagens do gateway e Cloudflare;
 - bundle DSH com as nove tools e testes de registro/dispose/init/verify;
-- **68 testes passando**, typecheck sem erros e `validate` com **3 sites, 28 secrets, 0 issues**.
+- **69 testes passando**, typecheck sem erros e `validate` com **3 sites, 28 secrets, 0 issues**.
 
 ## Estado externo aplicado em 30/12/2026
 
@@ -86,7 +87,7 @@
 ## Comandos verificados
 
 ```text
-bun test                         # 68 testes passando
+bun test                         # 69 testes passando
 bun run typecheck                # sem erros
 bun run validate                 # 3 sites, 28 secrets, 0 issues
 bun run build:plugin             # bundle dist/index.js gerado
