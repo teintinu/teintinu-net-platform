@@ -127,6 +127,14 @@ Quando os BFFs de `dev` forem implantados, os nomes previstos são:
   `https://dev.portal-cvv.teintinu.com` (e, em produção,
   `https://portal-cvv.teintinu.com`) em “Origens JavaScript autorizadas”; sem
   isso o login falha com erro de origem mesmo com o client ID presente.
+- `BFF_BASIC_AUTH_USER` e `BFF_BASIC_AUTH_PASSWORD` (Portal CVV dev): barreira
+  Basic Auth do BFF, obrigatória em dev pelo manifesto. O usuário pode ser
+  `cvv-dev`; a senha precisa de pelo menos 16 caracteres e fica somente no
+  hPanel e no cofre. O domínio `dev.portal-cvv.teintinu.com` é de segundo nível
+  e não é coberto pelo Universal SSL `*.teintinu.com`; por isso Cloudflare
+  Access não é aplicável sem certificado avançado, e a proteção equivalente é
+  feita no próprio BFF. O domínio temporário do Hostinger continua respondendo
+  a `/health` para a sonda, mas não atende APIs/assets.
 
 Todos os valores ficam no hPanel ou no Kubernetes Secret do namespace de dev —
 nunca no Git, nunca nas tools do DSH. `BFF_GATEWAY_TOKEN`, `BFF_SESSION_SECRET`
@@ -175,6 +183,17 @@ os valores; se já existir, preserva os valores atuais. O Portal CVV usa
 `portal-cvv-dev-secrets` com `JWT_SECRET` e `VERIFY_SECRET`. Esses segredos são
 somente de desenvolvimento, vivem apenas no namespace `portal-cvv-dev` e podem
 ser rotacionados apagando o Secret e repetindo o deploy de dev.
+
+O Portal CVV dev também usa o Secret `portal-cvv-dev-external`, criado
+manualmente a partir do `portal-env` de produção com 35 chaves (todas exceto
+`JWT_SECRET`, `VERIFY_SECRET` e `VITE_GOOGLE_CLIENT_ID`). Ele carrega as
+credenciais reais de SMTP, WhatsApp, Instagram, LLM/STT, GRCVV e identificação e
+**não é criado pelo workflow**. Se o namespace for recriado, o Secret precisa ser
+restaurado do cofre; rotacionar uma credencial externa exige atualizar produção
+e dev juntos. O Mongo (`portal` em `mongo.portal`) e o Redis
+(`redis.portal`) também são os de produção; o boot dev fica com
+`PORTAL_SKIP_MIGRATIONS=1` para não alterar schema nem semear dados. O backup
+do Mongo de produção deve ser feito antes de qualquer manutenção nesse arranjo.
 
 O GarageStack não tem mais ambiente dev: o carro aceita uma única conexão SAIC
 por vez e um segundo ambiente não pode ser validado sem disputar o veículo. O

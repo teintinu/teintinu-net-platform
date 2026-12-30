@@ -84,6 +84,9 @@ export function bffEnvironmentRequirements(
   for (const name of site.bff.build.env ?? []) required.push(name);
   const hasSession = site.routes.some((route) => route.auth === "session");
   if (hasSession && environment === "dev") required.push("BFF_DEV_LOGIN_TOKEN");
+  if (environment === "dev" && site.bff.basicAuthInDev === true) {
+    required.push("BFF_BASIC_AUTH_USER", "BFF_BASIC_AUTH_PASSWORD");
+  }
   const oneOf: string[][] = [];
   if (hasSession && environment === "production") {
     required.push("OIDC_ISSUER", "OIDC_CLIENT_ID", "OIDC_CLIENT_SECRET");

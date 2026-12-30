@@ -1,7 +1,7 @@
 # Isolamento de desenvolvimento
 
-Os namespaces `*-dev` são a fronteira mínima. Cada serviço de desenvolvimento
-precisa usar:
+Os namespaces `*-dev` são a fronteira mínima. Em regra, cada serviço de
+desenvolvimento usa:
 
 - banco, cache, filas, volumes e ServiceAccounts próprios do namespace de dev;
 - secrets de dev distintos dos de produção;
@@ -9,6 +9,28 @@ precisa usar:
   push ou LLM de produção;
 - dados sintéticos/sanitizados; CVV sem PII real;
 - `dev.*` no Cloudflare/Tunnel e rota de BFF separada, com token de serviço próprio.
+
+**Exceção formal — Portal CVV:** por decisão do usuário em 30/12/2026, o dev do
+Portal CVV passou a compartilhar o MongoDB (`portal`/`mongo.portal`), o Redis
+(`redis.portal`) e as credenciais dos serviços externos de produção (Google,
+SMTP, WhatsApp, Instagram, PostoSocial, UC2B, LLM etc.) com o legado. Para não
+alterar dados ou schema de produção:
+
+- o backend dev roda com `PORTAL_SKIP_MIGRATIONS=1`; migrations/seed continuam
+  sendo responsabilidade da produção;
+- o `portal-cvv-dev-external` é uma cópia do `portal-env` de produção sem
+  `JWT_SECRET`, `VERIFY_SECRET` e `VITE_GOOGLE_CLIENT_ID`; o JWT e o segredo de
+  verificação continuam próprios do dev;
+- uma NetworkPolicy permite apenas DNS, intra-namespace, `portal:27017/6379`
+(e `11434` para um eventual LLM local) e saída pública em 80/443/587/993/8082;
+- a API/UI dev fica atrás de Basic Auth (`BFF_BASIC_AUTH_USER`/`PASSWORD`); o
+  domínio temporário do Hostinger só atende health/root e não acessa dados;
+- foi feito backup do Mongo de produção antes da mudança; a cópia local e a do
+  control plane são restritas. Rotacionar uma credencial externa exige atualizar
+  produção e este Secret de dev juntos.
+
+Essa exceção é específica do Portal CVV; os demais devs continuam proibidos de
+compartilhar produção.
 
 `routes.yaml` define os IngressRoutes dos hostnames de gateway/tempo real.
 O backend de dev ativo precisa expor o Service com este nome e porta 8080:

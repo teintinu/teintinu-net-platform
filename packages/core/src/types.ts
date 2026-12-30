@@ -39,6 +39,8 @@ export interface BffSpec {
   secrets: string[];
   /** Permite que o dev emita ticket de WebSocket sem sessão BFF, pois o app autentica no próprio protocolo. Nunca vale em produção. */
   allowAnonymousTicketInDev?: boolean;
+  /** Exige Basic Auth no BFF de dev, mesmo sem rotas de sessão. Nunca vale em produção. */
+  basicAuthInDev?: boolean;
   /** Como o BFF e o frontend são montados no build gerenciado do Hostinger. */
   build: {
     rootDirectory: string;

@@ -115,6 +115,9 @@ export function validateSiteManifest(value: unknown): string[] {
     if (bff.allowAnonymousTicketInDev !== undefined && typeof bff.allowAnonymousTicketInDev !== "boolean") {
       issues.push("bff.allowAnonymousTicketInDev deve ser booleano");
     }
+    if (bff.basicAuthInDev !== undefined && typeof bff.basicAuthInDev !== "boolean") {
+      issues.push("bff.basicAuthInDev deve ser booleano");
+    }
     if (!Array.isArray(bff.secrets) || bff.secrets.length === 0) {
       issues.push("bff.secrets deve listar os nomes obrigatórios");
     } else {
