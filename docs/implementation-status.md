@@ -39,7 +39,7 @@
 ### Governança e repositórios
 
 - `hostinger-platform` é um repositório independente em `teintinu/teintinu-net-platform`, branch `main`.
-- As branches `hostinger/dev-1.0.0` dos três apps foram publicadas nos respectivos repositórios; os PRs para `main` e o merge ainda não foram feitos.
+- As branches `hostinger/dev-1.0.0` dos três apps foram publicadas e os PRs foram abertos: `teintinu/condominio#1`, `teintinu/cvv-mgp#52` e `teintinu/GarageStack#1`. Os três estão `MERGEABLE`, mas não foram mergeados porque os checks do GitHub Actions estão sem runner.
 - GitHub Environments `dev` configurados com `KUBE_CONFIG_B64`, `KUBE_SSH_KEY_B64`, `GHCR_PULL_TOKEN`, `HOSTINGER_USERNAME`, `HOSTINGER_DOMAIN`, `KUBE_SSH_HOST` e `KUBE_SSH_KNOWN_HOSTS`.
 - `HOSTINGER_API_TOKEN` não está disponível nessa conta e os jobs do GitHub Actions permaneceram `queued` sem runner durante a publicação. Por isso os builds/uploads foram feitos pelo MCP do Hostinger e as imagens foram importadas diretamente no containerd dos dois nós.
 
@@ -79,7 +79,7 @@
 
 1. **Contrato HTTP do Portal CVV ainda não fecha**: o backend expõe `/health` e o BFF encaminha `/api/health` sem reescrita (responde `404`); `/api/session`, `/api/login` e `/api/softphone/*` também ainda não têm adaptador/rota no backend do portal. O login sintético, a sessão BFF, o ticket e o WebSocket já funcionam; falta mapear o contrato de API do app.
 2. **Produção no Hostinger não foi implantada** para Ecovila nem para GarageStack. O OIDC real (issuer/client/secret/allowlist) não foi testado contra um provedor real; o GarageStack depende de sinalização/SAIC e da conexão única do carro para uma eventual janela controlada. É isso que impede uma tag `v1.0.0` segura.
-3. **GitHub Actions**: é preciso um runner disponível e `HOSTINGER_API_TOKEN` para validar os workflows de deploy; os PRs dos apps ainda precisam ser abertos e revisados.
+3. **GitHub Actions**: é preciso um runner disponível para validar os checks dos PRs e `HOSTINGER_API_TOKEN` para os workflows de deploy. Os PRs já estão abertos e aguardam a execução dos checks antes do merge.
 4. **DNSSEC**: cadastrar os novos DS na Name.com quando o legado estiver estabilizado.
 5. **Tags `v1.0.0`**: não criadas, conforme decisão do usuário e pendência de produção.
 
