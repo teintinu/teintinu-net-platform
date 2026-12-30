@@ -422,6 +422,12 @@ export function createBffRuntime(options: BffRuntimeOptions): { handle(request: 
   async function handleRequest(request: Request): Promise<Response> {
       const url = new URL(request.url);
       const method = request.method.toUpperCase();
+      const publicHost = new URL(config.publicOrigin).host;
+      const healthOrRoot = ["/health", "/ready"].includes(url.pathname) ||
+        (url.pathname === "/" && ["GET", "HEAD"].includes(method));
+      // O domínio temporário do Hostinger não pode ser uma porta de entrada
+      // alternativa para dados; health/root continuam disponíveis para o host.
+      if (url.host !== publicHost && !healthOrRoot) return json(404, { error: "rota não encontrada" });
       if (url.pathname === "/health") return json(200, { status: "ok", site: config.site, environment: config.environment });
       if (url.pathname === "/ready") return json(200, { status: "ready", site: config.site, environment: config.environment });
 

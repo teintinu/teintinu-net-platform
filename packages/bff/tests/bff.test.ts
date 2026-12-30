@@ -112,6 +112,16 @@ describe("BFF Hostinger", () => {
     expect(wrongMethod.status).toBe(405);
   });
 
+  test("não expõe dados pelo host temporário fora do publicOrigin", async () => {
+    const runtime = runtimeWith((async () => Response.json({ pages: [] })) as unknown as typeof fetch);
+    const data = await runtime.handle(new Request("https://temp-host.example.test/api/content/pages"));
+    expect(data.status).toBe(404);
+    const health = await runtime.handle(new Request("https://temp-host.example.test/health"));
+    expect(health.status).toBe(200);
+    const root = await runtime.handle(new Request("https://temp-host.example.test/"));
+    expect(root.status).not.toBe(200);
+  });
+
   test("sessão de dev é HMAC, protege mutação por Origin e gera asserção aceita pelo edge-auth", async () => {
     const seen: Array<{ headers: Headers }> = [];
     const runtime = runtimeWith((async (_input: RequestInfo | URL, init: RequestInit = {}) => {
