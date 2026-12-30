@@ -70,7 +70,7 @@
 
 - **Portal CVV BFF**: `/health` e `/ready` responderam `200`, SPA e `/softphone` `200`, `X-Robots-Tag: noindex, nofollow` em todas as respostas; rota fora da Allowlist `404`.
 - **Portal CVV login sintético**: `POST /__dev/login` com `BFF_DEV_LOGIN_TOKEN` e `Origin` correto respondeu `200`.
-- **Portal CVV ticket**: `POST /__session/ticket` autenticado respondeu `200` com ticket; o WebSocket em `wss://ws-portal-cvv-dev.teintinu.com/ws?ticket=...` abriu e fechou normalmente.
+- **Portal CVV ticket**: `POST /__session/ticket` respondeu `200` com ticket; o WebSocket em `wss://ws-portal-cvv-dev.teintinu.com/ws?ticket=...` abriu e fechou normalmente. No dev, o ticket também é emitido **sem cookie de sessão BFF** quando há `Origin` correto; sem `Origin` ou com origem diferente responde `403`. O frontend foi corrigido para pedir ticket em hostnames `ws-*` (além de `ws.*`); produção continua exigindo sessão BFF/OIDC.
 - **Gateway**: sem token de serviço `401`; com token do BFF, rota permitida chega ao backend e rota proibida responde `403`; o endpoint de tickets em `gw-portal-cvv-dev.teintinu.com/__edge/tickets` respondeu `401` sem token e `200` com o token do Portal CVV.
 - **Ecovila** (antes de o dev ser desligado): BFF `/health`, `/ready`, SPA e `/api/content/pages` responderam `200` e o gateway autenticou/encaminhou conteúdo real; o build e o deploy foram então removidos por decisão de escopo.
 - **GarageStack** (antes de o dev ser desligado): a API em `DEMO_MODE` passou em `/health`, `/api/health`, login `demo/demo` e veículo sintético; o ambiente foi removido porque não faz sentido manter dev concorrente com a conexão única do carro.
@@ -78,7 +78,7 @@
 
 ## Pendências reais
 
-1. **Contrato HTTP do Portal CVV ainda não fecha**: o backend expõe `/health` e o BFF encaminha `/api/health` sem reescrita (responde `404`); `/api/session`, `/api/login` e `/api/softphone/*` também ainda não têm adaptador/rota no backend do portal. O login sintético, a sessão BFF, o ticket e o WebSocket já funcionam; falta mapear o contrato de API do app.
+1. **Contrato HTTP do Portal CVV ainda não fecha**: o backend expõe `/health` e o BFF encaminha `/api/health` sem reescrita (responde `404`); `/api/session`, `/api/login` e `/api/softphone/*` também ainda não têm adaptador/rota no backend do portal. O fluxo real do app usa WebSocket e já conecta com ticket em dev sem cookie BFF; falta apenas fechar esse contrato REST declarado no manifesto ou removê-lo do contrato.
 2. **Produção no Hostinger não foi implantada** para Ecovila nem para GarageStack. O OIDC real (issuer/client/secret/allowlist) não foi testado contra um provedor real; o GarageStack depende de sinalização/SAIC e da conexão única do carro para uma eventual janela controlada. É isso que impede uma tag `v1.0.0` segura.
 3. **GitHub Actions**: é preciso um runner disponível para validar os checks dos PRs e `HOSTINGER_API_TOKEN` para os workflows de deploy. Os PRs já estão abertos e aguardam a execução dos checks antes do merge.
 4. **DNSSEC**: cadastrar os novos DS na Name.com quando o legado estiver estabilizado.
