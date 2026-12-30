@@ -10,7 +10,10 @@ Ele não é carregado pelo gerenciador legado nem altera os serviços atuais por
 - fundação: configuração e código de referência para gateway/túnel e isolamento de dev;
 - entrega: bundle DSH com nove tools, workflows GitHub Actions e CLI de validação;
 - backend: contrato no manifesto do site, build por SHA e deploy em Kubernetes antes do BFF;
-- dev isolado: manifestos e contratos por ambiente, sem criar tags `v1.0.0` e sem tocar no legado.
+- dev separado: manifestos e contratos por ambiente, sem criar tags `v1.0.0` e
+  sem tocar no legado; o Portal CVV dev é a exceção formal que compartilha
+  Mongo/Redis e integrações externas com a produção, com trava de migrations e
+  Basic Auth.
 
 ### Escopo da migração
 
@@ -30,6 +33,15 @@ justificar um segundo ambiente, e o carro do GarageStack aceita uma única conex
 SAIC por vez, então um dev permanente disputaria o veículo com o legado. Os
 domínios legados `ecovila.teintinu.com` e `fumaresia.teintinu.com` continuam
 ativos. As tags `v1.0.0` não foram criadas.
+
+O Portal CVV dev compartilha o Mongo `portal`, o Redis `redis.portal` e as
+credenciais externas de produção (SMTP, WhatsApp/Instagram, LLM/STT, GRCVV,
+PostoSocial/UC2B) por decisão explícita do usuário em 30/12/2026. O backend
+roda com `PORTAL_SKIP_MIGRATIONS=1`, o JWT/VERIFY continuam próprios do dev e a
+borda dev exige Basic Auth; o domínio temporário do Hostinger não acessa
+APIs/assets. O backup do Mongo de produção foi feito antes da mudança. Detalhes
+e o checklist de secrets estão em [docs/implementation-status.md](docs/implementation-status.md)
+e [docs/checklist-secrets.md](docs/checklist-secrets.md).
 
 O que falta, em ordem, está em [docs/implementation-status.md](docs/implementation-status.md);
 os nomes e destinos das credenciais estão em [docs/credenciais.md](docs/credenciais.md).
