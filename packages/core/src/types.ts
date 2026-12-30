@@ -95,6 +95,8 @@ export interface SiteManifest {
   localPath?: string;
   productionHostname: string;
   environments: Record<EnvironmentName, EnvironmentSpec>;
+  /** Ambientes mantidos apenas para referência; nenhum deploy ou plano pode provisioná-los. */
+  disabledEnvironments?: EnvironmentName[];
   bff: BffSpec;
   backend?: BackendSpec;
   /** Caminhos versionados que contêm migrations; usados no gate de release. */

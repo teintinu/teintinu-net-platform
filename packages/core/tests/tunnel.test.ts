@@ -14,7 +14,7 @@ import type { CloudflareAccessApplication, CloudflareClient, CloudflareTunnel, T
 const desired = {
   name: "hostinger-dev",
   routes: [
-    { hostname: "gw.dev.ecovila.teintinu.com", service: "http://traefik.kube-system.svc.cluster.local" },
+    { hostname: "gw-ecovila-dev.teintinu.com", service: "http://traefik.kube-system.svc.cluster.local" },
     { hostname: "ws.dev.garage.teintinu.com", service: "http://traefik.kube-system.svc.cluster.local" },
   ],
   access: [{ hostname: "ws.dev.garage.teintinu.com", name: "Telemetria dev", allowedEmailEnv: "PLATFORM_OWNER_EMAIL" }],
@@ -26,7 +26,11 @@ describe("reconciliador de túnel Cloudflare", () => {
     const file = await readFile(resolve(import.meta.dir, "../../../infra/cloudflare/tunnel-state.json"), "utf8");
     const state = validateTunnelState(JSON.parse(file));
     const dev = state.tunnels.dev!;
-    expect(dev.routes.map((route) => route.hostname)).toContain("ws.dev.garagestack.teintinu.com");
+    expect(dev.routes.map((route) => route.hostname)).toEqual([
+      "gw-portal-cvv-dev.teintinu.com",
+      "ws-portal-cvv-dev.teintinu.com",
+    ]);
+    expect(dev.access).toEqual([]);
     for (const rule of dev.access) {
       expect(dev.routes.some((route) => route.hostname === rule.hostname)).toBe(true);
     }
@@ -46,7 +50,7 @@ describe("reconciliador de túnel Cloudflare", () => {
   test("preserva rota de terceiro, atualiza serviço divergente e reutiliza Access existente", () => {
     const tunnels: CloudflareTunnel[] = [{ id: "tunnel-1", name: "hostinger-dev", status: "healthy", deleted: false, configSrc: "cloudflare" }];
     const ingress: TunnelIngressRule[] = [
-      { hostname: "gw.dev.ecovila.teintinu.com", service: "http://traefik-old.example" },
+      { hostname: "gw-ecovila-dev.teintinu.com", service: "http://traefik-old.example" },
       { hostname: "manual.example.test", service: "http://manual.example" },
       { service: "http_status:404" },
     ];
@@ -57,12 +61,12 @@ describe("reconciliador de túnel Cloudflare", () => {
     expect(plan.ok).toBe(true);
     expect(plan.createTunnel).toBe(false);
     expect(plan.routeChanges).toEqual([
-      { hostname: "gw.dev.ecovila.teintinu.com", action: "update" },
+      { hostname: "gw-ecovila-dev.teintinu.com", action: "update" },
       { hostname: "ws.dev.garage.teintinu.com", action: "add" },
     ]);
     expect(plan.preservedRoutes).toEqual(["manual.example.test"]);
     expect(plan.desiredIngress.map((rule) => rule.hostname ?? rule.service)).toEqual([
-      "gw.dev.ecovila.teintinu.com", "ws.dev.garage.teintinu.com", "manual.example.test", "http_status:404",
+      "gw-ecovila-dev.teintinu.com", "ws.dev.garage.teintinu.com", "manual.example.test", "http_status:404",
     ]);
     expect(plan.accessChanges[0]).toMatchObject({ action: "exists", id: "app-1" });
   });
@@ -101,7 +105,7 @@ describe("reconciliador de túnel Cloudflare", () => {
       { hostname: "gw.dev.outro.example", service: "http://traefik.kube-system.svc.cluster.local" },
     ]);
     expect(records.map((record) => record.name)).toEqual([
-      "gw.dev.ecovila.teintinu.com", "ws.dev.garage.teintinu.com",
+      "gw-ecovila-dev.teintinu.com", "ws.dev.garage.teintinu.com",
     ]);
     expect(records.every((record) => record.type === "CNAME" && record.proxied && record.ttl === 1)).toBe(true);
     expect(records[0]?.content).toBe("123e4567-e89b-12d3-a456-426614174000.cfargotunnel.com");
@@ -122,7 +126,7 @@ describe("reconciliador de túnel Cloudflare", () => {
 
   test("rollback restaura o ingress anterior e remove apenas o Access criado", async () => {
     const current: TunnelIngressRule[] = [
-      { hostname: "gw.dev.ecovila.teintinu.com", service: "http://traefik" },
+      { hostname: "gw-ecovila-dev.teintinu.com", service: "http://traefik" },
       { service: "http_status:404" },
     ];
     const previous: TunnelIngressRule[] = [

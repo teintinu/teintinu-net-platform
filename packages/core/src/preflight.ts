@@ -1,6 +1,6 @@
 import { evaluateProductionGate } from "./semver.ts";
 import { bffEnvironmentRequirements, missingSecretNames } from "./secrets.ts";
-import { validateSiteManifest } from "./manifest.ts";
+import { isEnvironmentDisabled, validateSiteManifest } from "./manifest.ts";
 import type {
   DevRunEvidence,
   EnvironmentName,
@@ -36,6 +36,14 @@ export function runPreflight(site: SiteManifest, environment: EnvironmentName, d
 
   const manifestIssues = validateSiteManifest(site);
   add("manifest", manifestIssues.length === 0, manifestIssues.length === 0 ? "manifesto e grafo válidos" : manifestIssues.join("; "));
+  const environmentEnabled = !isEnvironmentDisabled(site, environment);
+  add(
+    "environment-enabled",
+    environmentEnabled,
+    environmentEnabled
+      ? `ambiente ${environment} habilitado no manifesto`
+      : `ambiente ${environment} desativado no manifesto; não pode ser provisionado`,
+  );
 
   if (deps.registryIssues?.length) {
     add("secret-registry", false, deps.registryIssues.join("; "));

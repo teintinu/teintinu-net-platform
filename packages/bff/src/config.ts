@@ -1,4 +1,5 @@
 import type { EnvironmentName, SiteManifest } from "../../core/src/types.ts";
+import { isEnvironmentDisabled } from "../../core/src/manifest.ts";
 import { validateSiteConfig } from "./runtime.ts";
 import type { BffRoute, BffSiteConfig, BffTicketRoute } from "./runtime.ts";
 
@@ -11,6 +12,9 @@ export function buildBffSiteConfig(
   environment: EnvironmentName,
   options: { staticRoot?: string } = {},
 ): BffSiteConfig {
+  if (isEnvironmentDisabled(site, environment)) {
+    throw new Error(`ambiente ${environment} desativado no manifesto do site ${site.id}`);
+  }
   const routes: BffRoute[] = [];
   const ticketRoutes = site.routes.filter((route) => route.auth === "ticket");
   if (ticketRoutes.length > 1) throw new Error(`site ${site.id} declara mais de uma rota de ticket`);

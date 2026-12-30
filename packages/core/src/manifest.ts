@@ -89,6 +89,24 @@ export function validateSiteManifest(value: unknown): string[] {
     }
   }
 
+  const disabled = value.disabledEnvironments;
+  if (disabled !== undefined) {
+    if (!Array.isArray(disabled)) {
+      issues.push("disabledEnvironments deve ser uma lista");
+    } else {
+      const seen = new Set<string>();
+      for (const item of disabled) {
+        if (item !== "dev" && item !== "production") {
+          issues.push("disabledEnvironments aceita somente dev e production");
+        } else if (seen.has(item)) {
+          issues.push(`ambiente duplicado em disabledEnvironments: ${item}`);
+        } else {
+          seen.add(item);
+        }
+      }
+    }
+  }
+
   const bff = value.bff;
   if (!isRecord(bff)) {
     issues.push("bff é obrigatório");
@@ -304,6 +322,14 @@ export function validateSiteManifest(value: unknown): string[] {
   }
 
   return issues;
+}
+
+/** Um ambiente desativado não pode ser planejado, construído nem implantado. */
+export function isEnvironmentDisabled(
+  site: Pick<SiteManifest, "disabledEnvironments">,
+  environment: EnvironmentName,
+): boolean {
+  return site.disabledEnvironments?.includes(environment) ?? false;
 }
 
 export async function loadSiteManifest(path: string): Promise<SiteManifest> {

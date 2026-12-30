@@ -4,6 +4,7 @@ import {
   HostingerClient,
   HostingerConfigError,
   bffEnvironmentRequirements,
+  isEnvironmentDisabled,
   loadAllSites,
   parseTag,
 } from "../../core/src/index.ts";
@@ -65,6 +66,14 @@ export async function hostingerDeploy(flags: Flags): Promise<number> {
   if (!site) {
     console.error(`site não encontrado: ${siteId}`);
     return 2;
+  }
+  if (isEnvironmentDisabled(site, environment)) {
+    console.log(JSON.stringify({
+      ok: false,
+      stage: "config",
+      detail: `ambiente ${environment} desativado no manifesto do site ${site.id}`,
+    }, null, 2));
+    return 1;
   }
   const required = ["HOSTINGER_API_TOKEN", "HOSTINGER_USERNAME", "HOSTINGER_DOMAIN"];
   const absent = missing(process.env, required);

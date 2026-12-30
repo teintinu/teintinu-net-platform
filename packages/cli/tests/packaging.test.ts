@@ -25,7 +25,7 @@ describe("artefato de deploy com BFF", () => {
       execFileSync("git", ["-C", repo, "commit", "-qm", "fixture"]);
       const sha = execFileSync("git", ["-C", repo, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
       const site = (await loadAllSites(join(platformRoot, "sites"))).find((item) => item.id === "ecovila")!;
-      const packaged = await createDeploymentArchive({ repo, sha, site, environment: "dev", platformRoot });
+      const packaged = await createDeploymentArchive({ repo, sha, site, environment: "production", platformRoot });
       expect(packaged.build.rootDirectory).toBeNull();
       expect(packaged.build.entryFile).toBe("hostinger-bff/dist/server.cjs");
       expect(packaged.build.runtime).toBe("bun");
@@ -38,7 +38,7 @@ describe("artefato de deploy com BFF", () => {
         site: string; environment: string; staticRoot: string; allowDevLogin: boolean;
       };
       expect(config).toMatchObject({
-        site: "ecovila", environment: "dev", staticRoot: "apps/web/dist", allowDevLogin: false,
+        site: "ecovila", environment: "production", staticRoot: "apps/web/dist", allowDevLogin: false,
       });
       const appPackage = JSON.parse(execFileSync("unzip", ["-p", zip, "package.json"], { encoding: "utf8" })) as {
         scripts: Record<string, string>;

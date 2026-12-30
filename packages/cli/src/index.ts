@@ -5,6 +5,7 @@ import { spawnSync } from "node:child_process";
 import {
   buildGraph,
   buildEdgeAuthConfig,
+  isEnvironmentDisabled,
   loadAllSites,
   loadSecretRegistry,
   parseZoneFile,
@@ -153,6 +154,7 @@ async function edgeConfig(flags: Flags): Promise<number> {
   const ticketSigningSecret = process.env.EDGE_TICKET_SECRET ?? "";
   const credentials: Record<string, { tokenSha256: string; identitySigningSecret: string }> = {};
   for (const site of sites) {
+    if (isEnvironmentDisabled(site, environment)) continue;
     const upper = site.id.toUpperCase().replace(/[^A-Z0-9]+/g, "_");
     const token = process.env[`BFF_GATEWAY_TOKEN_${upper}`] ?? "";
     const identitySigningSecret = process.env[`EDGE_IDENTITY_SECRET_${upper}`] ?? "";

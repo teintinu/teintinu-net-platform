@@ -57,18 +57,20 @@ function runtimeWith(fetchImpl: typeof fetch) {
 }
 
 describe("BFF Hostinger", () => {
-  test("deriva a Allowlist dos três manifests, sem rotas de ticket/Access", async () => {
+  test("deriva a Allowlist somente do dev habilitado, sem rotas de ticket/Access", async () => {
     const sites = await loadAllSites(new URL("../../../sites", import.meta.url).pathname);
-    const built = sites.map((site) => buildBffSiteConfig(site, "dev"));
-    expect(built.map((item) => item.site).sort()).toEqual(["ecovila", "garagestack", "portal-cvv"]);
+    const built = sites
+      .filter((site) => !site.disabledEnvironments?.includes("dev"))
+      .map((site) => buildBffSiteConfig(site, "dev"));
+    expect(built.map((item) => item.site).sort()).toEqual(["portal-cvv"]);
     for (const item of built) {
       expect(item.routes.length).toBeGreaterThan(0);
       expect(item.publicOrigin.startsWith("https://dev.")).toBe(true);
       expect(item.routes.every((route) => route.auth === "public" || route.auth === "session")).toBe(true);
     }
-    expect(built.find((item) => item.site === "ecovila")?.allowDevLogin).toBe(false);
     expect(built.find((item) => item.site === "portal-cvv")?.allowDevLogin).toBe(true);
-    expect(built.find((item) => item.site === "garagestack")?.allowDevLogin).toBe(true);
+    expect(() => buildBffSiteConfig(sites.find((site) => site.id === "ecovila")!, "dev")).toThrow("desativado");
+    expect(() => buildBffSiteConfig(sites.find((site) => site.id === "garagestack")!, "dev")).toThrow("desativado");
     const portal = built.find((item) => item.site === "portal-cvv")!;
     expect(portal.routes.find((route) => route.id === "session")?.auth).toBe("session");
     expect(portal.routes.find((route) => route.id === "realtime-ticket")).toBeUndefined();

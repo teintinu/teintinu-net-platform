@@ -152,7 +152,7 @@ describe("governança e grafo", () => {
     }
   });
 
-  test("edge-auth é gerado dos manifests e validado pelo gateway com segredos por site", async () => {
+  test("edge-auth ignora sites com dev desativado e valida o consumidor ativo", async () => {
     const sites = await loadSites();
     const credentials = Object.fromEntries(sites.map((site) => [
       site.id,
@@ -165,8 +165,6 @@ describe("governança e grafo", () => {
       ticketSigningSecret: "t".repeat(40),
     });
     expect(config.consumers.map((consumer) => consumer.id)).toEqual([
-      "ecovila-dev-bff",
-      "garagestack-dev-bff",
       "portal-cvv-dev-bff",
     ]);
     const portal = config.consumers.find((consumer) => consumer.site === "portal-cvv")!;
@@ -183,6 +181,17 @@ describe("governança e grafo", () => {
     expect(() => buildEdgeAuthConfig(sites, "dev", withoutCvv, {
       ticketSigningSecret: "t".repeat(40),
     })).toThrow("credenciais ausentes");
+    const disabled = structuredClone(sites);
+    disabled.find((site) => site.id === "portal-cvv")!.disabledEnvironments = ["dev"];
+    expect(() => buildEdgeAuthConfig(disabled, "dev", credentials, {
+      ticketSigningSecret: "t".repeat(40),
+    })).toThrow("nenhum site para gerar o edge-auth");
+  });
+
+  test("manifesto só aceita ambientes conhecidos e sem repetição em disabledEnvironments", async () => {
+    const site = (await loadSites()).find((item) => item.id === "portal-cvv")!;
+    expect(validateSiteManifest({ ...site, disabledEnvironments: ["dev", "dev"] }).join(" ")).toContain("duplicado");
+    expect(validateSiteManifest({ ...site, disabledEnvironments: ["qa"] }).join(" ")).toContain("somente dev e production");
   });
 });
 
@@ -302,7 +311,7 @@ describe("DNS-first", () => {
 
 describe("preflight", () => {
   test("dev exige árvore limpa, secrets por nome e plano Cloudflare verificado", async () => {
-    const site = (await loadSites()).find((item) => item.id === "ecovila")!;
+    const site = (await loadSites()).find((item) => item.id === "portal-cvv")!;
     const availableSecretNames = requiredSecretNames(site);
     const deps = {
       git: { clean: true, branch: "main", head: "abc123" },
@@ -319,6 +328,11 @@ describe("preflight", () => {
     expect(broken.ok).toBe(false);
     expect(broken.checks.find((check) => check.id === "secrets")?.ok).toBe(false);
     expect(broken.checks.find((check) => check.id === "bff-env")?.ok).toBe(false);
+    const disabled = runPreflight(site, "dev", deps);
+    const blocked = structuredClone(site);
+    blocked.disabledEnvironments = ["dev"];
+    expect(runPreflight(blocked, "dev", deps).checks.find((check) => check.id === "environment-enabled")?.ok).toBe(false);
+    expect(disabled.ok).toBe(true);
   });
 
   test("produção exige tag, v1.0.0 inicial e dev verde na mesma SHA", async () => {

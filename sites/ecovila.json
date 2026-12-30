@@ -5,6 +5,7 @@
   "repository": "teintinu/condominio",
   "localPath": "/Users/teintinu/dsv/condominio",
   "productionHostname": "ecovila.teintinu.com",
+  "disabledEnvironments": ["dev"],
   "environments": {
     "dev": {
       "hostname": "dev.ecovila.teintinu.com",
@@ -69,6 +70,7 @@
     { "id": "suggestion-create", "method": "POST", "path": "/api/suggestions", "service": "suggestions", "auth": "public" }
   ],
   "notes": [
-    "Rotas extraídas das rotas Elysia atuais; o BFF deve manter Allowlist explícita e rate limit no chat público."
+    "Rotas extraídas das rotas Elysia atuais; o BFF deve manter Allowlist explícita e rate limit no chat público.",
+    "Ambiente dev desativado em 30/12/2026 por decisão do usuário: o site é simples e não precisa de um segundo ambiente. O legado ecovila.teintinu.com permanece ativo."
   ]
 }

@@ -5,6 +5,7 @@
   "repository": "teintinu/GarageStack",
   "localPath": "/Users/teintinu/dsv/GarageStack-mg4urban",
   "productionHostname": "fumaresia.teintinu.com",
+  "disabledEnvironments": ["dev"],
   "environments": {
     "dev": {
       "hostname": "dev.fumaresia.teintinu.com",
@@ -71,6 +72,7 @@
   "notes": [
     "SignalR /hubs/telemetry passa pelo túnel com Access restrito ao proprietário; polling é apenas fallback.",
     "App iPhone, tokens de API, Home Assistant, feed de calendário e widgets continuam em hostnames próprios, fora do BFF.",
-    "As rotas com curinga representam grupos de API já existentes e devem ser refinadas na implementação do BFF."
+    "As rotas com curinga representam grupos de API já existentes e devem ser refinadas na implementação do BFF.",
+    "Ambiente dev desativado em 30/12/2026: o carro aceita uma única conexão SAIC por vez, então não há dev permanente conectado ao veículo. O legado fumaresia.teintinu.com permanece ativo."
   ]
 }

@@ -5,33 +5,15 @@
       "name": "hostinger-dev",
       "routes": [
         {
-          "hostname": "gw.dev.ecovila.teintinu.com",
+          "hostname": "gw-portal-cvv-dev.teintinu.com",
           "service": "http://traefik.kube-system.svc.cluster.local"
         },
         {
-          "hostname": "gw.dev.portal-cvv.teintinu.com",
-          "service": "http://traefik.kube-system.svc.cluster.local"
-        },
-        {
-          "hostname": "ws.dev.portal-cvv.teintinu.com",
-          "service": "http://traefik.kube-system.svc.cluster.local"
-        },
-        {
-          "hostname": "gw.dev.garagestack.teintinu.com",
-          "service": "http://traefik.kube-system.svc.cluster.local"
-        },
-        {
-          "hostname": "ws.dev.garagestack.teintinu.com",
+          "hostname": "ws-portal-cvv-dev.teintinu.com",
           "service": "http://traefik.kube-system.svc.cluster.local"
         }
       ],
-      "access": [
-        {
-          "hostname": "ws.dev.garagestack.teintinu.com",
-          "name": "GarageStack Telemetria dev (proprietário)",
-          "allowedEmailEnv": "PLATFORM_OWNER_EMAIL"
-        }
-      ]
+      "access": []
     }
   }
 }

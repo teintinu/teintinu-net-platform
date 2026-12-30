@@ -1,0 +1,68 @@
+# Traefik CRDs. Aplique junto com edge-auth/cloudflared; requer o Traefik do cluster.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: edge-forward-auth
+  namespace: portal-cvv-dev
+spec:
+  forwardAuth:
+    address: http://edge-auth.edge-system.svc.cluster.local/validate
+    trustForwardHeader: true
+    authRequestHeaders:
+      - Authorization
+      - X-Edge-Ticket
+      - X-BFF-Identity
+    authResponseHeaders:
+      - X-Edge-Consumer
+      - X-Edge-Site
+      - X-Edge-Environment
+      - X-Edge-User-Id
+      - X-Edge-User-Roles
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: strip-bff-identity
+  namespace: portal-cvv-dev
+spec:
+  headers:
+    customRequestHeaders:
+      X-BFF-Identity: ""
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: edge-chain
+  namespace: portal-cvv-dev
+spec:
+  chain:
+    middlewares:
+      - name: edge-forward-auth
+      - name: strip-bff-identity
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: strip-client-identity
+  namespace: portal-cvv-dev
+spec:
+  headers:
+    customRequestHeaders:
+      X-BFF-Identity: ""
+      X-Edge-Consumer: ""
+      X-Edge-Site: ""
+      X-Edge-Environment: ""
+      X-Edge-User-Id: ""
+      X-Edge-User-Roles: ""
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: edge-security-headers
+  namespace: portal-cvv-dev
+spec:
+  headers:
+    customResponseHeaders:
+      X-Content-Type-Options: nosniff
+      Referrer-Policy: strict-origin-when-cross-origin
+      X-Frame-Options: SAMEORIGIN

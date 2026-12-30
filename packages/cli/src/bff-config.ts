@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { buildBffSiteConfig } from "../../bff/src/config.ts";
-import { loadAllSites } from "../../core/src/index.ts";
+import { isEnvironmentDisabled, loadAllSites } from "../../core/src/index.ts";
 import type { EnvironmentName } from "../../core/src/index.ts";
 
 interface Flags {
@@ -25,6 +25,10 @@ export async function bffConfigCommand(flags: Flags): Promise<number> {
   if (!site) {
     console.error(`site não encontrado: ${siteId}`);
     return 2;
+  }
+  if (isEnvironmentDisabled(site, environment)) {
+    console.error(`ambiente ${environment} desativado no manifesto do site ${site.id}`);
+    return 1;
   }
   const config = buildBffSiteConfig(site, environment);
   const output = `${JSON.stringify(config, null, 2)}\n`;

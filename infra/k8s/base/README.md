@@ -15,10 +15,11 @@ de serviço do BFF. Rotas administrativas não são criadas.
 `X-BFF-Identity` depois da validação) e os headers de segurança. O
 ForwardAuth precisa copiar `X-Edge-User-Id` e `X-Edge-User-Roles` para o
 upstream; a resposta do edge-auth sobrescreve esses headers, inclusive com
-vazio quando não há usuário. O hostname de telemetria do GarageStack usa
-Cloudflare Access owner-only e, por isso, a rota correspondente não passa pelo
-ForwardAuth de ticket; ela usa `strip-client-identity` para remover headers de
-identidade forjados.
+vazio quando não há usuário. O middleware `strip-client-identity` também está
+disponível para rotas que não passam pelo ForwardAuth e precisam remover
+headers de identidade forjados. O `tunnel-state.json` atual não declara
+nenhuma rota com Access; somente o gateway e o WebSocket do Portal CVV usam o
+túnel de dev.
 
 O edge-auth da v1 tem store de tickets em memória e roda com uma réplica. Antes de
 escalar para HA, mover a marcação de tickets usados para Redis com TTL.

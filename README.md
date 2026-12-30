@@ -22,9 +22,14 @@ manutenção do legado e não os tornam parte da migração.
 
 ## Estado
 
-Núcleo, plugin, clientes e workflows estão implementados e testados localmente. Nada foi
-publicado e nenhum recurso externo foi alterado. Operações que dependem de Cloudflare,
-Hostinger, GitHub ou do cluster falham fechadas sem credenciais e pré-condições.
+Núcleo, plugin, clientes e workflows estão implementados e testados. A plataforma
+foi publicada em `teintinu/teintinu-net-platform`, o cluster de dev está ativo e
+o **Portal CVV é o único ambiente dev provisionado**. Os devs de **Ecovila** e
+**GarageStack** foram desligados em 30/12/2026: o Ecovila é simples demais para
+justificar um segundo ambiente, e o carro do GarageStack aceita uma única conexão
+SAIC por vez, então um dev permanente disputaria o veículo com o legado. Os
+domínios legados `ecovila.teintinu.com` e `fumaresia.teintinu.com` continuam
+ativos. As tags `v1.0.0` não foram criadas.
 
 O que falta, em ordem, está em [docs/implementation-status.md](docs/implementation-status.md);
 os nomes e destinos das credenciais estão em [docs/credenciais.md](docs/credenciais.md).
@@ -32,7 +37,7 @@ os nomes e destinos das credenciais estão em [docs/credenciais.md](docs/credenc
 ```bash
 bun test
 bun run validate
-bun run preflight -- --site ecovila --env dev
+bun run preflight -- --site portal-cvv --env dev
 bun run build:plugin
 ```
 
@@ -57,8 +62,11 @@ bun run build:plugin
 O deploy Hostinger monta um artefato temporário com o commit do app, o runtime
 do BFF, a configuração derivada do manifesto e o script `hostinger:build`; envia
 por TUS, inicia o build Bun, aguarda `completed` e só então faz o smoke HTTPS. O
-repositório remoto da plataforma ainda não existe, portanto esses workflows
-ainda não foram executados em conta real.
+repositório remoto da plataforma já existe. Os jobs do GitHub Actions ficaram
+enfileirados sem runner atribuído durante a janela de publicação; os builds e
+uploads foram feitos pelo MCP do Hostinger e as imagens foram importadas
+diretamente no containerd dos dois nós. Os workflows permanecem prontos para
+serem validados quando houver runner.
 
 O BFF está em `packages/bff/`. Ele deriva a Allowlist do mesmo manifesto do site,
 exige sessão nas rotas marcadas como `session`, aplica CSRF em mutações e envia

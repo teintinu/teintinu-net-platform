@@ -73,9 +73,9 @@ Variables**:
   (normalmente o hostname do túnel; sem ele, o plano DNS não cria `dev.*`);
 - `CLOUDFLARE_DEV_CNAME_PROXIED`: `true`/`false`, conforme o destino;
 - `CLOUDFLARE_ACCOUNT_ID`: obrigatório para `scope=tunnel`; opcional para DNS.
-- `PLATFORM_OWNER_EMAIL`: e-mail do proprietário permitido na aplicação Access
-  owner-only do WebSocket de dev do GarageStack. É variável, não segredo; use
-  um endereço pessoal, não um endereço compartilhado.
+- `PLATFORM_OWNER_EMAIL`: e-mail do proprietário permitido em uma aplicação
+  Access owner-only, quando o `tunnel-state.json` declarar alguma. Hoje não há
+  rota Access ativa. É variável, não segredo; use um endereço pessoal.
 
 ## 5. Secrets que só entram depois, nos BFFs
 
@@ -99,8 +99,8 @@ Quando os BFFs de `dev` forem implantados, os nomes previstos são:
   Secret permanece apenas como fallback global opcional. Nunca use o mesmo valor
   de `BFF_GATEWAY_TOKEN`, `BFF_SESSION_SECRET` ou do segredo de ticket.
 - `BFF_DEV_LOGIN_TOKEN`: gere com `openssl rand -hex 32` e cadastre apenas no
-  hPanel de `dev` do Portal CVV e do GarageStack. Ecovila não precisa; produção
-  não aceita esse login.
+  hPanel de `dev` do Portal CVV, único dev ativo. Os devs de Ecovila e
+  GarageStack foram desativados; produção não aceita esse login.
 - `OIDC_ISSUER`, `OIDC_CLIENT_ID` e `OIDC_CLIENT_SECRET`: obrigatórios em
   produção para Portal CVV e GarageStack. O issuer é a URL do provedor (ex.:
   `https://auth.exemplo.com/realms/teintinu`), o client ID fica no app OIDC e o
@@ -116,7 +116,7 @@ Quando os BFFs de `dev` forem implantados, os nomes previstos são:
   do gateway, nunca um segredo de ticket em claro.
 - `VITE_WS_URL` (Portal CVV): URL `wss://.../ws` do WebSocket de dev, obrigatória
   no build do frontend. O valor de dev é
-  `wss://ws.dev.portal-cvv.teintinu.com/ws`; o deploy valida apenas o nome.
+  `wss://ws-portal-cvv-dev.teintinu.com/ws`; o deploy valida apenas o nome.
 
 Todos os valores ficam no hPanel ou no Kubernetes Secret do namespace de dev —
 nunca no Git, nunca nas tools do DSH. `BFF_GATEWAY_TOKEN`, `BFF_SESSION_SECRET`
@@ -166,9 +166,12 @@ os valores; se já existir, preserva os valores atuais. O Portal CVV usa
 somente de desenvolvimento, vivem apenas no namespace `portal-cvv-dev` e podem
 ser rotacionados apagando o Secret e repetindo o deploy de dev.
 
-O GarageStack de dev não precisa de segredo de banco, MQTT, SAIC, VAPID nem
-OIDC: o manifesto usa `DEMO_MODE=true`, com login local `demo/demo` e dados
-sintéticos em memória. Nenhum gateway ou veículo real é acessado nesse modo.
+O GarageStack não tem mais ambiente dev: o carro aceita uma única conexão SAIC
+por vez e um segundo ambiente não pode ser validado sem disputar o veículo. O
+legado `fumaresia.teintinu.com` permanece ativo; o manifesto ainda descreve o
+backend de demo para referência, mas não há namespace, rota, CNAME, Access nem
+site Hostinger de dev provisionado. O Ecovila também teve o dev desativado por
+ser um site simples.
 
 ## 7. Token do conector do túnel
 

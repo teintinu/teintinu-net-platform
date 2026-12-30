@@ -2,6 +2,7 @@ import { resolve, join } from "node:path";
 import {
   CloudflareClient,
   buildGraph,
+  isEnvironmentDisabled,
   loadAllSites,
   loadSecretRegistry,
   parseTag,
@@ -392,11 +393,11 @@ export function createPluginTools(runtime: PluginRuntime, config: PluginConfig):
       const site = findSite(loaded, requireString(args, "site"));
       const targetDir = resolve(optionalString(args, "target_dir") ?? repoDirFor(site, config));
       const platformRepository = config.platformRepository ?? "teintinu/teintinu-net-platform";
-      const templates = [
-        ["deploy-dev.yml.tpl", "deploy-dev.yml"],
+      const templates: Array<[string, string]> = [
+        ...(isEnvironmentDisabled(site, "dev") ? [] : [["deploy-dev.yml.tpl", "deploy-dev.yml"] as [string, string]]),
         ["deploy-prod.yml.tpl", "deploy-prod.yml"],
         ["rollback.yml.tpl", "rollback.yml"],
-      ] as const;
+      ];
       const files: Array<{ path: string; content: string }> = [];
       for (const [template, output] of templates) {
         const content = (await runtime.readFile(join(resolve(config.platformRoot), "workflows/templates", template)))

@@ -5,6 +5,7 @@ import {
   CloudflareClient,
   applyDnsPlan,
   dnsPlanFingerprint,
+  isEnvironmentDisabled,
   loadAllSites,
   parseZoneFile,
   planDnsMigration,
@@ -89,6 +90,9 @@ async function computePlans(flags: Flags, client: CloudflareClient): Promise<{
   }
   const site = (await loadAllSites(SITES)).find((item) => item.id === siteId);
   if (!site) throw new Error(`site não encontrado: ${siteId}`);
+  if (isEnvironmentDisabled(site, environment)) {
+    throw new Error(`ambiente ${environment} desativado no manifesto do site ${site.id}`);
+  }
   const legacy = JSON.parse(await readFile(LEGACY_ZONES, "utf8")) as { zones: DnsLegacySnapshot[] };
   const zoneFilter = stringFlag(flags, "zone");
   const additions = devAddition(site, environment);

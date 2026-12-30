@@ -47,14 +47,25 @@ describe("bundle DSH", () => {
     const runtime = createDefaultRuntime();
     const tools = createPluginTools(runtime, { platformRoot });
     const init = tools.find((tool) => tool.name === "hostinger_init")!;
-    const first = await init.execute({ site: "ecovila", target_dir: dir }) as { ok: boolean; written: string[] };
+    const first = await init.execute({ site: "portal-cvv", target_dir: dir }) as { ok: boolean; written: string[] };
     expect(first.ok).toBe(true);
     expect(await readFile(join(dir, ".github/workflows/deploy-dev.yml"), "utf8")).toContain("uses: teintinu/teintinu-net-platform/.github/workflows/deploy.yml@main");
-    expect(await readFile(join(dir, "deploy/hostinger.site.json"), "utf8")).toContain("\"id\": \"ecovila\"");
+    expect(await readFile(join(dir, "deploy/hostinger.site.json"), "utf8")).toContain("\"id\": \"portal-cvv\"");
     await writeFile(join(dir, ".github/workflows/deploy-dev.yml"), "alterado manualmente\n");
-    const conflict = await init.execute({ site: "ecovila", target_dir: dir }) as { ok: boolean; conflicts: string[] };
+    const conflict = await init.execute({ site: "portal-cvv", target_dir: dir }) as { ok: boolean; conflicts: string[] };
     expect(conflict.ok).toBe(false);
     expect(conflict.conflicts[0]).toContain("deploy-dev.yml");
+  });
+
+  test("init omite deploy-dev de site com o ambiente desativado", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "hostinger-init-disabled-"));
+    dirs.push(dir);
+    const tools = createPluginTools(createDefaultRuntime(), { platformRoot });
+    const init = tools.find((tool) => tool.name === "hostinger_init")!;
+    const result = await init.execute({ site: "ecovila", target_dir: dir }) as { ok: boolean; written: string[] };
+    expect(result.ok).toBe(true);
+    expect(result.written.some((path) => path.endsWith("deploy-dev.yml"))).toBe(false);
+    expect(result.written.some((path) => path.endsWith("deploy-prod.yml"))).toBe(true);
   });
 
   test("verify de DNS resolve os hostnames de produção sem usar token de escrita", async () => {

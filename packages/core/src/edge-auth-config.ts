@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { ManifestError } from "./manifest.ts";
+import { ManifestError, isEnvironmentDisabled } from "./manifest.ts";
 import type { EnvironmentName, RouteSpec, SiteManifest } from "./types.ts";
 
 export interface EdgeAuthCredential {
@@ -54,6 +54,7 @@ export function buildEdgeAuthConfig(
   }
   const consumers: EdgeAuthConsumer[] = [];
   for (const site of sites) {
+    if (isEnvironmentDisabled(site, environment)) continue;
     const credential = credentials[site.id];
     if (!credential) throw new ManifestError([`credenciais ausentes para o site ${site.id}`]);
     if (!/^[0-9a-f]{64}$/i.test(credential.tokenSha256)) {
