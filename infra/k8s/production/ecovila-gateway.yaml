@@ -1,0 +1,70 @@
+# Traefik CRDs. Aplique junto com edge-auth/cloudflared; requer o Traefik do cluster.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: edge-forward-auth
+  namespace: ecovila
+spec:
+  forwardAuth:
+    address: http://edge-auth.edge-system.svc.cluster.local/validate
+    trustForwardHeader: true
+    authRequestHeaders:
+      - Authorization
+      - X-Edge-Ticket
+      - X-BFF-Identity
+    authResponseHeaders:
+      - X-Edge-Consumer
+      - X-Edge-Site
+      - X-Edge-Environment
+      - X-Edge-User-Id
+      - X-Edge-User-Roles
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: strip-bff-identity
+  namespace: ecovila
+spec:
+  headers:
+    customRequestHeaders:
+      X-BFF-Identity: ""
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: edge-chain
+  namespace: ecovila
+spec:
+  chain:
+    middlewares:
+      - name: edge-forward-auth
+      - name: strip-bff-identity
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: edge-security-headers
+  namespace: ecovila
+spec:
+  headers:
+    customResponseHeaders:
+      X-Content-Type-Options: nosniff
+      Referrer-Policy: strict-origin-when-cross-origin
+      X-Frame-Options: SAMEORIGIN
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: ecovila-gateway
+  namespace: ecovila
+spec:
+  entryPoints: [web]
+  routes:
+    - kind: Rule
+      match: Host(`gw-ecovila.teintinu.com`)
+      middlewares:
+        - name: edge-chain
+        - name: edge-security-headers
+      services:
+        - name: ecovila-api
+          port: 8080

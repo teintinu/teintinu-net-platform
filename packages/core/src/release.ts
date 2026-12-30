@@ -1,3 +1,4 @@
+import { isEnvironmentDisabled } from "./manifest.ts";
 import { evaluateProductionGate } from "./semver.ts";
 import type { DevRunEvidence, SiteManifest } from "./types.ts";
 
@@ -27,11 +28,13 @@ export function migrationFilesFor(site: SiteManifest, changedPaths: string[]): s
 
 export function evaluateReleaseGate(input: ReleaseGateInput): ReleaseGateResult {
   const migrationFiles = migrationFilesFor(input.site, input.changedPaths);
+  const devDisabled = isEnvironmentDisabled(input.site, "dev");
   const gate = evaluateProductionGate({
     previousTag: input.previousTag,
     candidateTag: input.candidateTag,
     candidateSha: input.candidateSha,
     devRun: input.devRun,
+    skipDevGate: devDisabled,
     migrationsAdded: migrationFiles.length > 0,
     breaking: input.breaking ?? false,
   });

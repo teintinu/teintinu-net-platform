@@ -42,6 +42,10 @@
       "dev": {
         "namespace": "ecovila-dev",
         "manifests": ["deploy/dev/kubernetes.yaml"]
+      },
+      "production": {
+        "namespace": "ecovila",
+        "manifests": ["deploy/production/kubernetes.yaml"]
       }
     }
   },

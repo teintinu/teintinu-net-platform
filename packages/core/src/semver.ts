@@ -72,7 +72,9 @@ export function evaluateProductionGate(input: ProductionGateInput): ProductionGa
     failures.push("o primeiro release de produção deve ser v1.0.0");
   }
 
-  if (!input.devRun) {
+  if (input.skipDevGate) {
+    warnings.push("site sem ambiente dev: promoção condicionada a backup e smoke de produção antes do corte");
+  } else if (!input.devRun) {
     failures.push("não há evidência de execução de dev para este commit");
   } else {
     if (input.devRun.sha !== input.candidateSha) {

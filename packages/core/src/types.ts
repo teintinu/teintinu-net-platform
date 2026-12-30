@@ -152,6 +152,8 @@ export interface ProductionGateInput {
   candidateTag: string;
   candidateSha: string;
   devRun: DevRunEvidence | null;
+  /** Apps sem dev validam produção por backup/smoke operacionais antes do corte. */
+  skipDevGate?: boolean;
   migrationsAdded: boolean;
   breaking: boolean;
 }

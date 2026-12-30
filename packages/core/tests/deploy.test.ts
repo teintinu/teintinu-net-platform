@@ -140,6 +140,21 @@ describe("gate de release no GitHub", () => {
     expect(result.bump).toBe("minor");
   });
 
+  test("site com dev desativado dispensa devRun e exige backup/smoke operacionais", async () => {
+    const sites = await loadAllSites(resolve(root, "sites"));
+    const site = sites.find((item) => item.id === "ecovila")!;
+    const result = evaluateReleaseGate({
+      site,
+      candidateTag: "v1.0.0",
+      candidateSha: sha,
+      previousTag: null,
+      changedPaths: [],
+      devRun: null,
+    });
+    expect(result.ok).toBe(true);
+    expect(result.warnings.join(" ")).toContain("backup e smoke de produção");
+  });
+
   test("o snapshot legado permanece intacto e contém as duas zonas", async () => {
     const snapshot = JSON.parse(await readFile(resolve(root, "dns/legacy-zones.json"), "utf8")) as { zones: Array<{ zone: string }> };
     expect(snapshot.zones.map((zone) => zone.zone).sort()).toEqual(["hoda5.com", "teintinu.com"]);

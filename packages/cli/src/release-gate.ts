@@ -5,6 +5,7 @@ import {
   compareSemVer,
   evaluateReleaseGate,
   findDevRun,
+  isEnvironmentDisabled,
   loadAllSites,
   parseTag,
 } from "../../core/src/index.ts";
@@ -93,7 +94,8 @@ export async function releaseGate(flags: Flags): Promise<number> {
   const token = process.env.GITHUB_TOKEN ?? process.env.GH_TOKEN ?? "";
   let devRun = null;
   let infraError: string | undefined;
-  if (token) {
+  const devDisabled = isEnvironmentDisabled(site, "dev");
+  if (token && !devDisabled) {
     try {
       devRun = await findDevRun({
         repository: site.repository,
@@ -115,7 +117,7 @@ export async function releaseGate(flags: Flags): Promise<number> {
     breaking: flags.breaking === true,
   });
   const failures = [...result.failures];
-  if (!token) failures.push("GITHUB_TOKEN ausente; não é possível verificar a execução de dev");
+  if (!token && !devDisabled) failures.push("GITHUB_TOKEN ausente; não é possível verificar a execução de dev");
   if (infraError) failures.push(infraError);
   const output = {
     ok: failures.length === 0,
