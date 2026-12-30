@@ -96,7 +96,11 @@ describe("governança e grafo", () => {
       imageRef: "ghcr.io/teintinu/ecovila-api:sha-abc1234",
       dockerfile: "infra/docker/Dockerfile.kubernetes",
     });
-    expect(() => resolveBackendDeployment(ecovila, "production", "abc1234")).toThrow("backend.production");
+    expect(resolveBackendDeployment(ecovila, "production", "abc1234")).toMatchObject({
+      environment: "production",
+      namespace: "ecovila",
+      manifests: ["deploy/production/kubernetes.yaml"],
+    });
     expect(requiredSecretNames(ecovila)).toContain("KUBE_CONFIG_B64");
     expect(requiredSecretNames(ecovila)).toContain("GHCR_PULL_TOKEN");
   });
