@@ -50,6 +50,8 @@ export interface BffRuntimeOptions {
   sessionTtlSeconds?: number;
   cookieName?: string;
   oidc?: OidcConfig;
+  /** Barreira adicional de dev (Basic Auth), independente do provedor OIDC. */
+  basicAuth?: { user: string; password: string };
   ticketIssuer?: (input: {
     consumerId: string;
     user: { sub: string; roles: string[] };
@@ -71,6 +73,15 @@ const FORBIDDEN_HEADERS = new Set([
 ]);
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
+
+function equalConstantTime(left: string, right: string): boolean {
+  const a = encoder.encode(left);
+  const b = encoder.encode(right);
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let index = 0; index < a.length; index++) diff |= a[index]! ^ b[index]!;
+  return diff === 0;
+}
 
 function base64url(bytes: Uint8Array): string {
   let binary = "";
@@ -246,6 +257,14 @@ export function createBffRuntime(options: BffRuntimeOptions): { handle(request: 
   if (config.allowDevLogin && (!options.devLoginToken || options.devLoginToken.length < 16)) {
     throw new BffConfigError("login de dev exige BFF_DEV_LOGIN_TOKEN com pelo menos 16 caracteres");
   }
+  if (options.basicAuth) {
+    if (config.environment !== "dev") throw new BffConfigError("Basic Auth só é suportado em dev");
+    if (!options.basicAuth.user || options.basicAuth.user.includes(":")) throw new BffConfigError("BFF_BASIC_AUTH_USER inválido");
+    if (options.basicAuth.password.length < 16) throw new BffConfigError("BFF_BASIC_AUTH_PASSWORD precisa de pelo menos 16 caracteres");
+  }
+  const expectedBasicAuthorization = options.basicAuth
+    ? `Basic ${btoa(`${options.basicAuth.user}:${options.basicAuth.password}`)}`
+    : undefined;
   const fetchImpl = options.fetchImpl ?? ((input, init) => fetch(input, init));
   const now = options.now ?? (() => Date.now());
   const maxBodyBytes = options.maxBodyBytes ?? 1024 * 1024;
@@ -430,6 +449,12 @@ export function createBffRuntime(options: BffRuntimeOptions): { handle(request: 
       if (url.host !== publicHost && !healthOrRoot) return json(404, { error: "rota não encontrada" });
       if (url.pathname === "/health") return json(200, { status: "ok", site: config.site, environment: config.environment });
       if (url.pathname === "/ready") return json(200, { status: "ready", site: config.site, environment: config.environment });
+      if (expectedBasicAuthorization && !healthOrRoot &&
+        !equalConstantTime(request.headers.get("authorization") ?? "", expectedBasicAuthorization)) {
+        return json(401, { error: "autenticação necessária" }, {
+          "www-authenticate": 'Basic realm="Portal CVV dev", charset="UTF-8"',
+        });
+      }
 
       if (url.pathname === "/__dev/login" && method === "POST") {
         if (!config.allowDevLogin || config.environment !== "dev" || !options.devLoginToken) return json(404, { error: "rota não encontrada" });

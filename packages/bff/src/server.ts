@@ -23,6 +23,11 @@ async function main(): Promise<void> {
   const backendBaseUrl = requiredEnv("BACKEND_BASE_URL");
   const gatewayToken = requiredEnv("BFF_GATEWAY_TOKEN");
   const ticketUrl = process.env.EDGE_TICKET_URL ?? `${backendBaseUrl.replace(/\/$/, "")}/__edge/tickets`;
+  const basicUser = process.env.BFF_BASIC_AUTH_USER?.trim();
+  const basicPassword = process.env.BFF_BASIC_AUTH_PASSWORD;
+  if (Boolean(basicUser) !== Boolean(basicPassword)) {
+    throw new Error("BFF_BASIC_AUTH_USER e BFF_BASIC_AUTH_PASSWORD precisam estar definidos juntos");
+  }
   const runtime = createBffRuntime({
     config,
     backendBaseUrl,
@@ -30,6 +35,7 @@ async function main(): Promise<void> {
     sessionSecret: requiredEnv("BFF_SESSION_SECRET"),
     edgeIdentitySecret: requiredEnv("EDGE_IDENTITY_SECRET"),
     devLoginToken: process.env.BFF_DEV_LOGIN_TOKEN,
+    ...(basicUser && basicPassword ? { basicAuth: { user: basicUser, password: basicPassword } } : {}),
     staticRoot: process.env.BFF_STATIC_ROOT,
     oidc,
     ticketIssuer: async ({ user, route }) => {

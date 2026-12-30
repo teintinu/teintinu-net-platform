@@ -122,6 +122,28 @@ describe("BFF Hostinger", () => {
     expect(root.status).not.toBe(200);
   });
 
+  test("Basic Auth protege dados em dev, mas mantém health e root para a sonda", async () => {
+    const runtime = createBffRuntime({
+      config,
+      backendBaseUrl: "https://gateway.test",
+      gatewayToken,
+      sessionSecret,
+      edgeIdentitySecret: identitySecret,
+      devLoginToken: devToken,
+      basicAuth: { user: "dev", password: "senha-de-teste-bem-longa" },
+      fetchImpl: (async () => Response.json({ pages: [] })) as unknown as typeof fetch,
+    });
+    const blocked = await runtime.handle(request("/api/content/pages"));
+    expect(blocked.status).toBe(401);
+    expect(blocked.headers.get("www-authenticate")).toContain("Basic");
+    const health = await runtime.handle(request("/health"));
+    expect(health.status).toBe(200);
+    const allowed = await runtime.handle(request("/api/content/pages", {
+      headers: { authorization: `Basic ${btoa("dev:senha-de-teste-bem-longa")}` },
+    }));
+    expect(allowed.status).toBe(200);
+  });
+
   test("sessão de dev é HMAC, protege mutação por Origin e gera asserção aceita pelo edge-auth", async () => {
     const seen: Array<{ headers: Headers }> = [];
     const runtime = runtimeWith((async (_input: RequestInfo | URL, init: RequestInit = {}) => {
