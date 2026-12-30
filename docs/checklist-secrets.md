@@ -170,11 +170,13 @@ O runner do GitHub Actions também está indisponível (jobs `queued`), o que n�
 
 1. Guardar `BFF_BASIC_AUTH_PASSWORD` do Portal dev no cofre fora do Git; o valor
    atual está em arquivo local temporário com permissão restrita.
-2. Confirmar o login Google real do GarageStack no navegador e observar o Worker
-   por 24h; investigar o exit 139 intermitente.
+2. Login Google real do GarageStack confirmado pelo proprietário em 30/12/2026.
+   Observar o Worker por 24h (exit 139 isolado no start; estável depois).
 3. Validar o login Google real em `dev.portal-cvv` com uma conta Google.
-4. Emitir `HOSTINGER_API_TOKEN` e `CLOUDFLARE_API_TOKEN`, cadastrar variables
-   Cloudflare e restabelecer runner do GitHub Actions.
+4. Runners hospedados do GitHub já funcionam. Faltam `HOSTINGER_API_TOKEN`
+   (hPanel) e `CLOUDFLARE_API_TOKEN` (painel Cloudflare), variables Cloudflare,
+   `KUBE_*`/`GHCR_PULL_TOKEN` e workflows chamadores do deploy reutilizável nos
+   apps; os MCPs não emitem esses tokens de conta.
 5. Portal CVV produção 1.0.0: decisão pendente; não criar tag nem mexer no
    legado sem autorização.
 6. Rotação de credenciais compartilhadas do Portal exige atualizar

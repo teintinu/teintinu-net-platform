@@ -82,9 +82,9 @@
 
 ## Pendências reais
 
-1. **Login Google real do GarageStack no navegador:** o redirecionamento, `redirect_uri`, cookies e callback estão configurados; a confirmação com a conta Google do proprietário deve ser feita no navegador (o OIDC real do GarageStack não foi exercitado com credenciais humanas nesta sessão).
+1. **Login Google real do GarageStack:** confirmado pelo proprietário em 30/12/2026 (funciona no navegador com a conta real). Nada a fazer.
 2. **Worker:** a imagem antiga reiniciava a cada ~90s por exit 139; o Worker novo teve um único exit 139 no start e ficou estável nos 5+ min seguintes, com `/api/health` saudável. Monitorar 24h e investigar o crash (kernels 7.0 / runtime) se reaparecer.
-3. **CI:** emitir `HOSTINGER_API_TOKEN`/`CLOUDFLARE_API_TOKEN`, cadastrar variables Cloudflare e restabelecer runner para usar workflows; hoje a operação foi direta.
+3. **CI:** os runners hospedados do GitHub voltaram a funcionar (`Platform checks`, `Publicar imagem do BFF` e `build-gateway` verdes em 30/12/2026). Faltam secrets/variables (0 no repositório da plataforma e nos apps) e chamadores dos workflows reutilizáveis de deploy/rollback nos repositórios dos apps. O MCP do Cloudflare não pode emitir tokens (`/user/tokens` e `/accounts/.../tokens` retornam 403); o MCP do Hostinger expõe apenas tokens de e-mail/IA Router. Para fechar o CI, criar `CLOUDFLARE_API_TOKEN` no painel Cloudflare e `HOSTINGER_API_TOKEN` no hPanel, além de `KUBE_*`, `GHCR_PULL_TOKEN` e variables; a operação direta via MCP/SSH continua sendo o caminho validado.
 4. **Portal CVV produção 1.0.0:** continua no legado; PR #52 aguarda decisão. Não criar tag.
 5. **Secrets/rotação:** guardar `BFF_BASIC_AUTH_PASSWORD` do Portal dev no cofre; rotacionar credenciais externas compartilhadas exige atualizar `portal-env` e `portal-cvv-dev-external` juntos.
 6. **Limpeza opcional:** remover `BFF_DEV_LOGIN_TOKEN` sem uso e environments `dev` obsoletos de Ecovila/GarageStack.
@@ -94,7 +94,7 @@
 ```text
 bun test                         # 76 testes passando
 bun run typecheck                # sem erros
-bun run validate                 # 3 sites, secrets e 0 issues (executar para conferir o total atual)
+bun run validate                 # 3 sites, secrets e 0 issues
 bun run build:plugin             # bundle dist/index.js gerado
 ```
 

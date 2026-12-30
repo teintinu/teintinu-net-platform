@@ -47,6 +47,11 @@ tokens de dispositivo/API e SignalR). Por isso o BFF ganhou o modo explícito
 - o worker/edge-auth em produção usa a imagem atual e aceita as rotas explícitas
   declaradas no manifesto (a validação antiga de rota ampla continua valendo).
 
+## Login Google (GarageStack)
+
+Confirmado pelo proprietário em 30/12/2026: o login real com a conta Google funciona
+no navegador. O redirecionamento e os cookies já haviam sido validados.
+
 ## Rollback
 
 ### Ecovila
