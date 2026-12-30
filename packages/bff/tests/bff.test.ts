@@ -68,11 +68,14 @@ describe("BFF Hostinger", () => {
       expect(item.publicOrigin.startsWith("https://dev.")).toBe(true);
       expect(item.routes.every((route) => route.auth === "public" || route.auth === "session")).toBe(true);
     }
-    expect(built.find((item) => item.site === "portal-cvv")?.allowDevLogin).toBe(true);
+    expect(built.find((item) => item.site === "portal-cvv")?.allowDevLogin).toBe(false);
+    expect(built.find((item) => item.site === "portal-cvv")?.allowAnonymousTicket).toBe(true);
     expect(() => buildBffSiteConfig(sites.find((site) => site.id === "ecovila")!, "dev")).toThrow("desativado");
     expect(() => buildBffSiteConfig(sites.find((site) => site.id === "garagestack")!, "dev")).toThrow("desativado");
     const portal = built.find((item) => item.site === "portal-cvv")!;
-    expect(portal.routes.find((route) => route.id === "session")?.auth).toBe("session");
+    expect(portal.routes.find((route) => route.id === "softphone-heartbeat")?.auth).toBe("public");
+    expect(portal.routes.find((route) => route.id === "softphone-encerrar")?.auth).toBe("public");
+    expect(portal.routes.find((route) => route.id === "ajuda-download")?.auth).toBe("public");
     expect(portal.routes.find((route) => route.id === "realtime-ticket")).toBeUndefined();
     expect(portal.ticket).toEqual({ method: "GET", path: "/ws" });
     const production = buildBffSiteConfig(sites.find((site) => site.id === "ecovila")!, "production");

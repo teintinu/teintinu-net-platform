@@ -99,15 +99,18 @@ Quando os BFFs de `dev` forem implantados, os nomes previstos são:
   Secret permanece apenas como fallback global opcional. Nunca use o mesmo valor
   de `BFF_GATEWAY_TOKEN`, `BFF_SESSION_SECRET` ou do segredo de ticket.
 - `BFF_DEV_LOGIN_TOKEN`: gere com `openssl rand -hex 32` e cadastre apenas no
-  hPanel de `dev` do Portal CVV, único dev ativo. Os devs de Ecovila e
-  GarageStack foram desativados; produção não aceita esse login.
+  hPanel de `dev` de sites com rota BFF `auth: session`. Hoje o único dev ativo
+  é o Portal CVV, que autentica dentro do WebSocket e não exige esse login;
+  Ecovila e GarageStack não têm dev. Produção não aceita esse login.
 - `OIDC_ISSUER`, `OIDC_CLIENT_ID` e `OIDC_CLIENT_SECRET`: obrigatórios em
-  produção para Portal CVV e GarageStack. O issuer é a URL do provedor (ex.:
-  `https://auth.exemplo.com/realms/teintinu`), o client ID fica no app OIDC e o
-  secret é gerado no provedor. `OIDC_REDIRECT_URI` é opcional e tem padrão
-  `https://<hostname>/auth/callback`. É preciso configurar também
-  `OIDC_ALLOWED_EMAILS` ou `OIDC_ALLOWED_DOMAINS` (lista separada por vírgula);
-  sem allowlist o BFF recusa iniciar.
+  produção para sites com rota BFF `auth: session` (por exemplo, o eventual
+  GarageStack de produção). O Portal CVV atual usa autenticação no WebSocket e
+  rotas públicas do BFF; o Ecovila também não tem rota de sessão. O issuer é a
+  URL do provedor (ex.: `https://auth.exemplo.com/realms/teintinu`), o client ID
+  fica no app OIDC e o secret é gerado no provedor. `OIDC_REDIRECT_URI` é
+  opcional e tem padrão `https://<hostname>/auth/callback`. É preciso configurar
+  também `OIDC_ALLOWED_EMAILS` ou `OIDC_ALLOWED_DOMAINS` (lista separada por
+  vírgula); sem allowlist o BFF recusa iniciar.
 - `BACKEND_BASE_URL`: URL https do gateway/API do ambiente, cadastrada como
   variável no hPanel. Em dev deve apontar para o backend isolado, nunca para
   produção.

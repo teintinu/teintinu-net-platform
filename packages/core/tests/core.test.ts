@@ -169,10 +169,12 @@ describe("governança e grafo", () => {
     ]);
     const portal = config.consumers.find((consumer) => consumer.site === "portal-cvv")!;
     expect(portal.routes).toContainEqual({
-      method: "GET",
-      path: "/api/session",
-      requiresUser: true,
+      method: "POST",
+      path: "/api/softphone/heartbeat",
     });
+    expect(portal.routes).toContainEqual({ method: "POST", path: "/api/softphone/encerrar" });
+    expect(portal.routes).toContainEqual({ method: "GET", path: "/api/ajuda/download" });
+    expect(portal.routes.some((route) => route.requiresUser)).toBe(false);
     expect(portal.identitySigningSecret).toBe(`identity-portal-cvv-`.padEnd(40, "x"));
     expect(portal.ticketRoutes).toEqual([{ method: "GET", path: "/ws" }]);
     expect(() => validateEdgeConfig(config)).not.toThrow();
