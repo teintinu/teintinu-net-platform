@@ -75,6 +75,6 @@ observação por 24h; o crash é anterior a esta migração.
 
 ## Backups pós-release (30/12/2026)
 
-- GarageStack Postgres (, gzip):  no control plane e  local (~469 KB).
-- Ecovila Mongo ():  e cópia local. O banco contém as coleções de chat/sugestões; o conteúdo editorial do site não está nele.
+- GarageStack Postgres (`pg_dump -Fc`, gzip): `/root/backups/garagestack-prod-20261230T191710Z.dump.gz` no control plane e `/tmp/garagestack-prod-20261230T191710Z.dump.gz` local (~469 KB).
+- Ecovila Mongo (`mongodump --db ecovila --archive --gzip`): `/root/backups/ecovila-mongo-20261230T191710Z.archive.gz` e cópia local. O banco contém as coleções de chat/sugestões; o conteúdo editorial do site não está nele.
 - Nenhum schema/migration foi alterado nesta rodada; os dados do GarageStack são compartilhados com o legado preservado.
