@@ -172,9 +172,23 @@ jobs:
       - name: Configurar kubectl
         env:
           KUBE_CONFIG_B64: ${{ secrets.KUBE_CONFIG_B64 }}
+          KUBE_SSH_KEY_B64: ${{ secrets.KUBE_SSH_KEY_B64 }}
+          KUBE_SSH_HOST: ${{ vars.KUBE_SSH_HOST }}
+          KUBE_SSH_KNOWN_HOSTS: ${{ vars.KUBE_SSH_KNOWN_HOSTS }}
         run: |
           set -euo pipefail
           test -n "$KUBE_CONFIG_B64"
+          test -n "$KUBE_SSH_KEY_B64"
+          test -n "$KUBE_SSH_HOST"
+          test -n "$KUBE_SSH_KNOWN_HOSTS"
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s' "$KUBE_SSH_KEY_B64" | base64 -d > "$HOME/.ssh/kube_deploy_key"
+          chmod 600 "$HOME/.ssh/kube_deploy_key"
+          printf '%s\n' "$KUBE_SSH_KNOWN_HOSTS" > "$HOME/.ssh/kube_known_hosts"
+          ssh -i "$HOME/.ssh/kube_deploy_key" \
+            -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$HOME/.ssh/kube_known_hosts" \
+            -f -N -L 127.0.0.1:6443:127.0.0.1:6443 "root@$KUBE_SSH_HOST"
           mkdir -p "$HOME/.kube"
           printf '%s' "$KUBE_CONFIG_B64" | base64 -d > "$HOME/.kube/config"
           chmod 600 "$HOME/.kube/config"

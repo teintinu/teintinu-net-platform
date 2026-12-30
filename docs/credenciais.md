@@ -143,6 +143,14 @@ nos environments `dev` e `production` de cada repositório de app:
   grave como pull secret, porque ele expira. O `GHCR_PULL_TOKEN` fica no GitHub
   Environment, no Secret do namespace e no cofre de recuperação.
 
+O backend também usa `KUBE_SSH_KEY_B64` e as variables `KUBE_SSH_HOST` e
+`KUBE_SSH_KNOWN_HOSTS`. A chave privada abre um túnel SSH local para
+`127.0.0.1:6443`; a chave pública correspondente fica em
+`root@control-plane` com `restrict,port-forwarding,permitopen="127.0.0.1:6443"`.
+O kubeconfig de `KUBE_CONFIG_B64` aponta para `https://127.0.0.1:6443` e usa o
+token de curta/longa duração do ServiceAccount `dev-deployer`, com RoleBindings
+`edit` apenas nos namespaces `*-dev` e leitura de namespaces.
+
 O workflow aplica os manifestos declarados em `backend.environments.dev.manifests`
 no repositório do app, depois fixa a imagem imutável `:sha-<commit>` no
 Deployment declarado e aguarda o rollout. Os manifestos entram com
