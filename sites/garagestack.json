@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "id": "garagestack",
+  "title": "GarageStack",
+  "repository": "teintinu/GarageStack",
+  "localPath": "/Users/teintinu/dsv/GarageStack-mg4urban",
+  "productionHostname": "fumaresia.teintinu.com",
+  "environments": {
+    "dev": {
+      "hostname": "dev.fumaresia.teintinu.com",
+      "site": "garagestack-dev",
+      "workflow": "deploy-dev.yml",
+      "trigger": "branch"
+    },
+    "production": {
+      "hostname": "fumaresia.teintinu.com",
+      "site": "garagestack-production",
+      "workflow": "deploy-prod.yml",
+      "trigger": "tag"
+    }
+  },
+  "bff": {
+    "runtime": "bun",
+    "secrets": ["BFF_GATEWAY_TOKEN", "BFF_SESSION_SECRET", "OIDC_CLIENT_SECRET", "EDGE_IDENTITY_SECRET"],
+    "build": {
+      "rootDirectory": "frontend",
+      "bffDirectory": "hostinger-bff",
+      "staticRoot": "dist",
+      "baseBuildCommand": "pnpm run type-check && pnpm run build-only",
+      "packageManager": "pnpm",
+      "nodeVersion": 22
+    }
+  },
+  "backend": {
+    "image": "ghcr.io/teintinu/garagestack-api",
+    "dockerfile": "src/GarageStack.Api/Dockerfile",
+    "context": ".",
+    "deployment": "garagestack-api",
+    "container": "api",
+    "environments": {
+      "dev": {
+        "namespace": "garagestack-dev",
+        "manifests": ["deploy/dev/kubernetes.yaml"]
+      }
+    }
+  },
+  "migrations": ["src/GarageStack.Data/Migrations"],
+  "pages": [
+    { "id": "dashboard", "title": "Painel", "services": ["garagestack-api"] },
+    { "id": "trips", "title": "Viagens", "services": ["garagestack-api"] },
+    { "id": "notifications", "title": "Notificações", "services": ["garagestack-api"] },
+    { "id": "settings", "title": "Configurações", "services": ["garagestack-api"] }
+  ],
+  "services": [
+    {
+      "id": "garagestack-api",
+      "owner": "garagestack",
+      "contract": "garagestack.api.v1",
+      "healthPath": "/health",
+      "realtimePath": "/hubs/telemetry"
+    }
+  ],
+  "routes": [
+    { "id": "auth-me", "method": "GET", "path": "/api/auth/me", "service": "garagestack-api", "auth": "session" },
+    { "id": "vehicles-read", "method": "GET", "path": "/api/vehicles/*", "service": "garagestack-api", "auth": "session" },
+    { "id": "vehicles-write", "method": "POST", "path": "/api/vehicles/*", "service": "garagestack-api", "auth": "session" },
+    { "id": "notifications", "method": "GET", "path": "/api/notifications/*", "service": "garagestack-api", "auth": "session" },
+    { "id": "push", "method": "POST", "path": "/api/push/*", "service": "garagestack-api", "auth": "session" },
+    { "id": "settings", "method": "GET", "path": "/api/settings", "service": "garagestack-api", "auth": "session" }
+  ],
+  "notes": [
+    "SignalR /hubs/telemetry passa pelo túnel com Access restrito ao proprietário; polling é apenas fallback.",
+    "App iPhone, tokens de API, Home Assistant, feed de calendário e widgets continuam em hostnames próprios, fora do BFF.",
+    "As rotas com curinga representam grupos de API já existentes e devem ser refinadas na implementação do BFF."
+  ]
+}

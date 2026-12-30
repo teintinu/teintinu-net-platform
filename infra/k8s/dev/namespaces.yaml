@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ecovila-dev
+  labels:
+    hostinger-platform.io/environment: dev
+    hostinger-platform.io/site: ecovila
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: portal-cvv-dev
+  labels:
+    hostinger-platform.io/environment: dev
+    hostinger-platform.io/site: portal-cvv
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: garagestack-dev
+  labels:
+    hostinger-platform.io/environment: dev
+    hostinger-platform.io/site: garagestack

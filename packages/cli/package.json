@@ -1,0 +1,9 @@
+{
+  "name": "@teintinu/hostinger-cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "hostinger-platform": "./src/index.ts"
+  }
+}

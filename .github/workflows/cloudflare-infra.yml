@@ -1,0 +1,155 @@
+name: Cloudflare declarativo (DNS, túnel e Access)
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: plan (não altera), apply (aplica plan-id revisado) ou rollback do snapshot
+        required: true
+        type: choice
+        options: [plan, apply, rollback]
+      scope:
+        description: dns (padrão) ou tunnel/Access; ambos com snapshot e rollback
+        required: false
+        type: choice
+        default: dns
+        options: [dns, tunnel]
+      site:
+        description: Id do site no catálogo
+        required: true
+        type: string
+      environment:
+        description: Ambiente cujo token será usado
+        required: true
+        type: choice
+        options: [dev, production]
+      plan_id:
+        description: Plan ID emitido por action=plan; obrigatório para apply
+        required: false
+        type: string
+      snapshot_id:
+        description: Run ID de um apply anterior; obrigatório para rollback
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  dns:
+    name: ${{ inputs.scope || 'dns' }} ${{ inputs.action }}
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - name: Restringir apply a um plano identificado
+        if: inputs.action == 'apply'
+        env:
+          PLAN_ID: ${{ inputs.plan_id }}
+        run: |
+          if ! printf '%s' "$PLAN_ID" | grep -Eq '^[0-9a-f]{64}$'; then
+            echo "::error::apply exige plan_id de 64 caracteres hexadecimais vindo de action=plan"
+            exit 1
+          fi
+      - name: Restringir rollback a um run identificado
+        if: inputs.action == 'rollback'
+        env:
+          SNAPSHOT_ID: ${{ inputs.snapshot_id }}
+        run: |
+          if ! printf '%s' "$SNAPSHOT_ID" | grep -Eq '^[0-9]+$'; then
+            echo "::error::rollback exige snapshot_id igual ao run_id de um apply anterior"
+            exit 1
+          fi
+      - name: Checkout da plataforma
+        uses: actions/checkout@v4
+        with:
+          repository: teintinu/teintinu-net-platform
+          ref: main
+          path: platform
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.4
+      - name: Instalar dependências da plataforma
+        working-directory: platform
+        run: bun install --frozen-lockfile
+      - name: Baixar snapshot do apply anterior
+        if: inputs.action == 'rollback' && inputs.scope == 'dns'
+        working-directory: platform
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SNAPSHOT_ID: ${{ inputs.snapshot_id }}
+          SITE: ${{ inputs.site }}
+          ENVIRONMENT: ${{ inputs.environment }}
+        run: |
+          set -euo pipefail
+          mkdir -p cfsnapshot
+          gh run download "$SNAPSHOT_ID" \
+            --repo "$GITHUB_REPOSITORY" \
+            --name "cloudflare-snapshot-${SITE}-${ENVIRONMENT}" \
+            --dir cfsnapshot
+      - name: Baixar snapshot de túnel/Access do apply anterior
+        if: inputs.action == 'rollback' && inputs.scope == 'tunnel'
+        working-directory: platform
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SNAPSHOT_ID: ${{ inputs.snapshot_id }}
+          ENVIRONMENT: ${{ inputs.environment }}
+        run: |
+          set -euo pipefail
+          mkdir -p cfsnapshot
+          gh run download "$SNAPSHOT_ID" \
+            --repo "$GITHUB_REPOSITORY" \
+            --name "cloudflare-tunnel-snapshot-${ENVIRONMENT}" \
+            --dir cfsnapshot
+      - name: Planejar, aplicar ou reverter DNS
+        working-directory: platform
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_DEV_CNAME_TARGET: ${{ vars.CLOUDFLARE_DEV_CNAME_TARGET }}
+          CLOUDFLARE_DEV_CNAME_PROXIED: ${{ vars.CLOUDFLARE_DEV_CNAME_PROXIED }}
+          PLATFORM_OWNER_EMAIL: ${{ vars.PLATFORM_OWNER_EMAIL }}
+          ACTION: ${{ inputs.action }}
+          SCOPE: ${{ inputs.scope || 'dns' }}
+          SITE: ${{ inputs.site }}
+          ENVIRONMENT: ${{ inputs.environment }}
+          PLAN_ID: ${{ inputs.plan_id }}
+          SNAPSHOT_ID: ${{ inputs.snapshot_id }}
+        run: |
+          set -euo pipefail
+          mkdir -p cfsnapshot
+          if [ "$ACTION" = "plan" ] && [ "$SCOPE" = "tunnel" ]; then
+            bun run packages/cli/src/index.ts cloudflare tunnel plan --env "$ENVIRONMENT"
+          elif [ "$ACTION" = "apply" ] && [ "$SCOPE" = "tunnel" ]; then
+            bun run packages/cli/src/index.ts cloudflare tunnel apply --env "$ENVIRONMENT" --plan-id "$PLAN_ID" \
+              --snapshot-out cfsnapshot/tunnel-snapshot.json
+          elif [ "$ACTION" = "rollback" ] && [ "$SCOPE" = "tunnel" ]; then
+            bun run packages/cli/src/index.ts cloudflare tunnel rollback --env "$ENVIRONMENT" \
+              --snapshot-file cfsnapshot/tunnel-snapshot.json
+          elif [ "$ACTION" = "plan" ]; then
+            bun run packages/cli/src/index.ts cloudflare plan --site "$SITE" --env "$ENVIRONMENT"
+          elif [ "$ACTION" = "apply" ]; then
+            bun run packages/cli/src/index.ts cloudflare apply \
+              --site "$SITE" --env "$ENVIRONMENT" --plan-id "$PLAN_ID" \
+              --snapshot-out cfsnapshot/snapshot.json
+          else
+            bun run packages/cli/src/index.ts cloudflare rollback \
+              --site "$SITE" --env "$ENVIRONMENT" \
+              --snapshot-file cfsnapshot/snapshot.json
+          fi
+      - name: Guardar snapshot para rollback
+        if: always() && inputs.action == 'apply' && inputs.scope == 'dns'
+        uses: actions/upload-artifact@v4
+        with:
+          name: cloudflare-snapshot-${{ inputs.site }}-${{ inputs.environment }}
+          path: platform/cfsnapshot/snapshot.json
+          retention-days: 30
+          if-no-files-found: ignore
+      - name: Guardar snapshot de túnel/Access para rollback
+        if: always() && inputs.action == 'apply' && inputs.scope == 'tunnel'
+        uses: actions/upload-artifact@v4
+        with:
+          name: cloudflare-tunnel-snapshot-${{ inputs.environment }}
+          path: platform/cfsnapshot/tunnel-snapshot.json
+          retention-days: 30
+          if-no-files-found: ignore

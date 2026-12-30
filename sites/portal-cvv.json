@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "id": "portal-cvv",
+  "title": "Portal CVV",
+  "repository": "teintinu/cvv-mgp",
+  "localPath": "/Users/teintinu/dsv/cvv-mgp/portal",
+  "productionHostname": "portal-cvv.teintinu.com",
+  "environments": {
+    "dev": {
+      "hostname": "dev.portal-cvv.teintinu.com",
+      "site": "portal-cvv-dev",
+      "workflow": "deploy-dev.yml",
+      "trigger": "branch"
+    },
+    "production": {
+      "hostname": "portal-cvv.teintinu.com",
+      "site": "portal-cvv-production",
+      "workflow": "deploy-prod.yml",
+      "trigger": "tag"
+    }
+  },
+  "bff": {
+    "runtime": "bun",
+    "secrets": ["BFF_GATEWAY_TOKEN", "BFF_SESSION_SECRET", "EDGE_IDENTITY_SECRET", "OIDC_CLIENT_SECRET"],
+    "build": {
+      "rootDirectory": "portal",
+      "bffDirectory": "hostinger-bff",
+      "staticRoot": "frontend/dist",
+      "baseBuildCommand": "bun run --filter portal-frontend build",
+      "packageManager": "bun",
+      "nodeVersion": 22,
+      "env": ["VITE_WS_URL"]
+    }
+  },
+  "backend": {
+    "image": "ghcr.io/teintinu/portal-cvv-api",
+    "dockerfile": "portal/Dockerfile.dev",
+    "context": "portal",
+    "deployment": "portal-cvv-api",
+    "container": "api",
+    "environments": {
+      "dev": {
+        "namespace": "portal-cvv-dev",
+        "manifests": ["deploy/dev/kubernetes.yaml"],
+        "secretName": "portal-cvv-dev-secrets",
+        "secretKeys": ["JWT_SECRET", "VERIFY_SECRET"]
+      }
+    }
+  },
+  "migrations": ["portal/backend/src/migrations"],
+  "pages": [
+    { "id": "portal", "title": "Portal do voluntário", "services": ["portal-core", "softphone-agent"] },
+    { "id": "softphone", "title": "Softphone", "services": ["portal-core", "softphone-agent"] }
+  ],
+  "services": [
+    {
+      "id": "portal-core",
+      "owner": "portal-cvv",
+      "contract": "portal-cvv.core.v1",
+      "healthPath": "/health",
+      "realtimePath": "/ws"
+    },
+    {
+      "id": "softphone-agent",
+      "owner": "portal-cvv",
+      "contract": "portal-cvv.softphone-agent.v1",
+      "healthPath": "/health"
+    }
+  ],
+  "routes": [
+    { "id": "session", "method": "GET", "path": "/api/session", "service": "portal-core", "auth": "session" },
+    { "id": "login", "method": "POST", "path": "/api/login", "service": "portal-core", "auth": "public" },
+    { "id": "softphone-credentials", "method": "POST", "path": "/api/softphone/credentials", "service": "softphone-agent", "auth": "session" },
+    { "id": "softphone-heartbeat", "method": "POST", "path": "/api/softphone/heartbeat", "service": "softphone-agent", "auth": "session" },
+    { "id": "health", "method": "GET", "path": "/api/health", "service": "portal-core", "auth": "public" },
+    { "id": "realtime-ticket", "method": "GET", "path": "/ws", "service": "portal-core", "auth": "ticket" }
+  ],
+  "notes": [
+    "O canal /ws usa ticket curto emitido pela VPS e é roteado por hostname próprio do túnel, fora do BFF.",
+    "Redirecionamentos cvv.teintinu.com e portal.teintinu.com apontam para portal-cvv.teintinu.com.",
+    "Webhooks WhatsApp/Instagram e rotas administrativas não passam pelo BFF.",
+    "As rotas /api/* acima são o contrato inicial do BFF; o mapeamento das capacidades do barramento EDA para HTTP/WS precisa ser confirmado na implementação do adaptador."
+  ]
+}

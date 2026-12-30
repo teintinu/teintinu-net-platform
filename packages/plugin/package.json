@@ -1,0 +1,26 @@
+{
+  "name": "@teintinu/dsh-hostinger",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Tools de release Hostinger/Cloudflare para o DeepSeek Harness.",
+  "exports": {
+    ".": "./dist/index.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "dist",
+    "cordis.patch.yml",
+    "locale",
+    "docs",
+    "icon.svg",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

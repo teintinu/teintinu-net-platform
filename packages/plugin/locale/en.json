@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Hostinger migration platform",
+    "description": "Release guardrails for Hostinger + Cloudflare, with a service graph, DNS-first planning, dev gate and declarative workflows.",
+    "detail": "docs/DETAIL.md"
+  }
+}

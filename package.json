@@ -1,0 +1,20 @@
+{
+  "name": "@teintinu/hostinger-platform",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "test": "bun test",
+    "validate": "bun run packages/cli/src/index.ts validate",
+    "preflight": "bun run packages/cli/src/index.ts preflight",
+    "build:plugin": "bun build packages/plugin/src/index.ts --outfile packages/plugin/dist/index.js --target=node --format=esm",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.4",
+    "typescript": "5.9.3"
+  }
+}

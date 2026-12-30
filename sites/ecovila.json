@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "id": "ecovila",
+  "title": "Ecovila",
+  "repository": "teintinu/condominio",
+  "localPath": "/Users/teintinu/dsv/condominio",
+  "productionHostname": "ecovila.teintinu.com",
+  "environments": {
+    "dev": {
+      "hostname": "dev.ecovila.teintinu.com",
+      "site": "ecovila-dev",
+      "workflow": "deploy-dev.yml",
+      "trigger": "branch"
+    },
+    "production": {
+      "hostname": "ecovila.teintinu.com",
+      "site": "ecovila-production",
+      "workflow": "deploy-prod.yml",
+      "trigger": "tag"
+    }
+  },
+  "bff": {
+    "runtime": "bun",
+    "secrets": ["BFF_GATEWAY_TOKEN", "BFF_SESSION_SECRET", "EDGE_IDENTITY_SECRET"],
+    "build": {
+      "rootDirectory": "",
+      "bffDirectory": "hostinger-bff",
+      "staticRoot": "apps/web/dist",
+      "baseBuildCommand": "bun run --filter web build",
+      "packageManager": "bun",
+      "nodeVersion": 22
+    }
+  },
+  "backend": {
+    "image": "ghcr.io/teintinu/ecovila-api",
+    "dockerfile": "infra/docker/Dockerfile.kubernetes",
+    "context": ".",
+    "deployment": "ecovila-api",
+    "container": "api",
+    "environments": {
+      "dev": {
+        "namespace": "ecovila-dev",
+        "manifests": ["deploy/dev/kubernetes.yaml"]
+      }
+    }
+  },
+  "migrations": [],
+  "pages": [
+    { "id": "home", "title": "Início", "services": ["content", "chat", "suggestions"] },
+    { "id": "o-lugar", "title": "O Lugar", "services": ["content"] },
+    { "id": "estatuto", "title": "Estatuto", "services": ["content"] },
+    { "id": "contato", "title": "Contato", "services": ["suggestions"] }
+  ],
+  "services": [
+    { "id": "content", "owner": "ecovila", "contract": "ecovila.content.v1", "healthPath": "/api/health" },
+    { "id": "chat", "owner": "ecovila", "contract": "ecovila.chat.v1", "healthPath": "/api/health" },
+    { "id": "suggestions", "owner": "ecovila", "contract": "ecovila.suggestions.v1", "healthPath": "/api/health" }
+  ],
+  "routes": [
+    { "id": "content-list", "method": "GET", "path": "/api/content/pages", "service": "content", "auth": "public" },
+    { "id": "content-get", "method": "GET", "path": "/api/content/pages/:slug", "service": "content", "auth": "public" },
+    { "id": "statute-current", "method": "GET", "path": "/api/statute/current", "service": "content", "auth": "public" },
+    { "id": "statute-chapters", "method": "GET", "path": "/api/statute/chapters", "service": "content", "auth": "public" },
+    { "id": "statute-search", "method": "GET", "path": "/api/statute/search", "service": "content", "auth": "public" },
+    { "id": "spatial", "method": "GET", "path": "/api/spatial/site", "service": "content", "auth": "public" },
+    { "id": "chat-session", "method": "POST", "path": "/api/chat/session", "service": "chat", "auth": "public" },
+    { "id": "chat-message", "method": "POST", "path": "/api/chat/message", "service": "chat", "auth": "public" },
+    { "id": "chat-suggestion", "method": "POST", "path": "/api/chat/suggestion", "service": "chat", "auth": "public" },
+    { "id": "suggestion-create", "method": "POST", "path": "/api/suggestions", "service": "suggestions", "auth": "public" }
+  ],
+  "notes": [
+    "Rotas extraídas das rotas Elysia atuais; o BFF deve manter Allowlist explícita e rate limit no chat público."
+  ]
+}

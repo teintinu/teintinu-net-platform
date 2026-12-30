@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "capturedAt": "2026-12-30T13:51:16.174Z",
+  "source": "teintinu-net local manager GET /api/projects/net/dns-zones (read-only)",
+  "zones": [
+    {
+      "zone": "hoda5.com",
+      "contents": "$ORIGIN hoda5.com.\n$TTL 3600\n@ IN SOA ns1.hoda5.com. hostmaster.hoda5.com. 2026110124 3600 900 1209600 300\n@ IN NS ns1.hoda5.com.\n@ IN NS ns2.hoda5.com.\nns1 IN A 187.41.110.244\nns2 IN A 187.124.248.88\nk8s IN A 187.124.248.88\nauth IN A 187.124.248.88\nauth IN A 187.41.110.244\n",
+      "importedAt": "2026-12-05T20:41:22.596Z"
+    },
+    {
+      "zone": "teintinu.com",
+      "contents": "$ORIGIN teintinu.com.\n$TTL 3600\n@ IN SOA ns1.hoda5.com. hostmaster.teintinu.com. 2026120518 3600 900 1209600 300\n@ IN NS ns1.hoda5.com.\n@ IN NS ns2.hoda5.com.\nns1.hoda5.com IN A 187.41.110.244\nns2.hoda5.com IN A 187.124.248.88\nnet IN A 187.124.248.88\nnet IN A 187.41.110.244\necovila IN A 187.124.248.88\ngps IN A 187.124.248.88\ngps IN A 187.41.110.244\nupr-explicacao IN A 187.124.248.88\nupr-explicacao IN A 187.41.110.244\nportal IN A 187.124.248.88\ncvv IN A 187.124.248.88\nportal-cvv IN A 187.124.248.88\nfred IN A 187.41.110.244\nfred IN A 187.124.248.88\nopenhands IN A 187.41.110.244\nopenhands IN A 187.124.248.88\ngrcvv-instagram IN A 187.124.248.88\ngrcvv-instagram IN A 187.41.110.244\ngrcvv-whatsapp IN A 187.124.248.88\ngrcvv-whatsapp IN A 187.41.110.244\nfumaresia IN A 187.124.248.88\nfumaresia IN A 187.41.110.244\njogos IN A 187.124.248.88\njogos IN A 187.41.110.244\n",
+      "importedAt": "2026-12-17T16:43:39.031Z"
+    }
+  ]
+}

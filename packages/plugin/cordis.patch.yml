@@ -1,0 +1,10 @@
+- insert:
+    - id: hostinger-platform
+      name: "@teintinu/dsh-hostinger"
+      config:
+        platformRoot: /Users/teintinu/dsv/teintinu-net/hostinger-platform
+        platformRepository: teintinu/teintinu-net-platform
+        repositories:
+          ecovila: /Users/teintinu/dsv/teintinu-net/temp-services/ecovila
+          portal-cvv: /Users/teintinu/dsv/teintinu-net/temp-services/portal-cvv
+          garagestack: /Users/teintinu/dsv/teintinu-net/temp-services/garagestack

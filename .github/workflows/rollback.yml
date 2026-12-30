@@ -1,0 +1,70 @@
+name: Hostinger rollback (reutilizável)
+
+on:
+  workflow_call:
+    inputs:
+      site:
+        description: Id do site no catálogo da plataforma
+        required: true
+        type: string
+      target_tag:
+        description: Tag SemVer já publicada que será republicada
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  rollback:
+    name: Republicar tag anterior no Hostinger
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Checkout da plataforma
+        uses: actions/checkout@v4
+        with:
+          repository: teintinu/teintinu-net-platform
+          ref: main
+          path: platform
+      - name: Checkout do app na tag alvo
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository }}
+          ref: ${{ inputs.target_tag }}
+          path: app
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.4
+      - name: Instalar dependências da plataforma
+        working-directory: platform
+        run: bun install --frozen-lockfile
+      - name: Confirmar que a tag existe e é SemVer
+        env:
+          TARGET_TAG: ${{ inputs.target_tag }}
+        run: |
+          if ! git -C app rev-parse --verify --quiet "refs/tags/$TARGET_TAG" >/dev/null; then
+            echo "::error::tag alvo não existe no repositório"
+            exit 1
+          fi
+          if ! printf '%s' "$TARGET_TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::rollback exige tag SemVer estável"
+            exit 1
+          fi
+      - name: Republicar BFF/UI da tag anterior
+        working-directory: platform
+        env:
+          HOSTINGER_API_TOKEN: ${{ secrets.HOSTINGER_API_TOKEN }}
+          HOSTINGER_USERNAME: ${{ vars.HOSTINGER_USERNAME }}
+          HOSTINGER_DOMAIN: ${{ vars.HOSTINGER_DOMAIN }}
+          SITE: ${{ inputs.site }}
+          TARGET_TAG: ${{ inputs.target_tag }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          # O checkout de app já está na tag alvo; a SHA usada é a dela.
+          TARGET_SHA="$(git -C ../app rev-parse HEAD)"
+          bun run packages/cli/src/index.ts hostinger deploy \
+            --site "$SITE" --env production --repo ../app \
+            --sha "$TARGET_SHA" --ref "$TARGET_TAG"
