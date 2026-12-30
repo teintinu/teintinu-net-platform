@@ -72,3 +72,9 @@ um único exit 139 logo após iniciar (a imagem antiga reiniciava a cada ~90s).
 Após o restart automático, o Worker novo ficou estável por mais de 5 minutos e
 `/api/health` passou a reportar database, mqtt e worker saudáveis. Manter a
 observação por 24h; o crash é anterior a esta migração.
+
+## Backups pós-release (30/12/2026)
+
+- GarageStack Postgres (, gzip):  no control plane e  local (~469 KB).
+- Ecovila Mongo ():  e cópia local. O banco contém as coleções de chat/sugestões; o conteúdo editorial do site não está nele.
+- Nenhum schema/migration foi alterado nesta rodada; os dados do GarageStack são compartilhados com o legado preservado.
