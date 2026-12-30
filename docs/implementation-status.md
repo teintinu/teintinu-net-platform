@@ -83,7 +83,7 @@
 ## Pendências reais
 
 1. **Login Google real do GarageStack no navegador:** o redirecionamento, `redirect_uri`, cookies e callback estão configurados; a confirmação com a conta Google do proprietário deve ser feita no navegador (o OIDC real do GarageStack não foi exercitado com credenciais humanas nesta sessão).
-2. **Worker com exit 139 intermitente:** ocorre na imagem antiga e na nova (mesma falha anterior à migração); a API nova ficou com 0 restarts. Investigar o crash do Worker (kernels 7.0 / runtime) e, se necessário, fixar/patchar.
+2. **Worker:** a imagem antiga reiniciava a cada ~90s por exit 139; o Worker novo teve um único exit 139 no start e ficou estável nos 5+ min seguintes, com `/api/health` saudável. Monitorar 24h e investigar o crash (kernels 7.0 / runtime) se reaparecer.
 3. **CI:** emitir `HOSTINGER_API_TOKEN`/`CLOUDFLARE_API_TOKEN`, cadastrar variables Cloudflare e restabelecer runner para usar workflows; hoje a operação foi direta.
 4. **Portal CVV produção 1.0.0:** continua no legado; PR #52 aguarda decisão. Não criar tag.
 5. **Secrets/rotação:** guardar `BFF_BASIC_AUTH_PASSWORD` do Portal dev no cofre; rotacionar credenciais externas compartilhadas exige atualizar `portal-env` e `portal-cvv-dev-external` juntos.

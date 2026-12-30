@@ -67,8 +67,8 @@ tokens de dispositivo/API e SignalR). Por isso o BFF ganhou o modo explícito
 
 ## Observação operacional
 
-A API nova ficou estável (0 restarts durante a validação). O Worker (antigo e
-novo, mesma falha) ainda registra exit 139 intermitente; é uma falha anterior a
-esta migração e não foi alterada por ela. O health do app continua 200 nos
-intervalos entre restarts. Investigar em seguida se o crash se repetir com o
-Worker da tag 1.0.0.
+A API nova ficou estável (0 restarts durante a validação). O Worker novo teve
+um único exit 139 logo após iniciar (a imagem antiga reiniciava a cada ~90s).
+Após o restart automático, o Worker novo ficou estável por mais de 5 minutos e
+`/api/health` passou a reportar database, mqtt e worker saudáveis. Manter a
+observação por 24h; o crash é anterior a esta migração.

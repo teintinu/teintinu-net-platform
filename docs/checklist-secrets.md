@@ -162,9 +162,9 @@ O runner do GitHub Actions também está indisponível (jobs `queued`), o que n�
 - Tag `v1.0.0` em `ee99ca2a…`; imagens finais
   `ghcr.io/teintinu/garagestack-api:sha-ee99ca2…` e
   `ghcr.io/teintinu/garagestack-worker:sha-ee99ca2…`; BFF build `01a2c85b-…`.
-- Pendência operacional: o Worker ainda registra exit 139 intermitente (falha
-  anterior à migração, também presente na imagem antiga). Confirmar o login
-  Google real do proprietário no navegador.
+- Pendência operacional: o Worker novo teve um exit 139 isolado no start e
+  ficou estável nos 5+ min seguintes (a imagem antiga reiniciava a cada ~90s).
+  Monitorar 24h e confirmar o login Google real do proprietário no navegador.
 
 ## Prioridade imediata
 
