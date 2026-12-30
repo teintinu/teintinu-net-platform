@@ -3,7 +3,7 @@ export type EnvironmentName = "dev" | "production";
 /** Assinatura de fetch injetável, sem depender de propriedades extras do runtime. */
 export type FetchLike = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 
-export type AuthMode = "public" | "session" | "service-token" | "ticket" | "access";
+export type AuthMode = "public" | "session" | "service-token" | "ticket" | "access" | "app";
 
 export interface EnvironmentSpec {
   hostname: string;
@@ -41,6 +41,11 @@ export interface BffSpec {
   allowAnonymousTicketInDev?: boolean;
   /** Exige Basic Auth no BFF de dev, mesmo sem rotas de sessão. Nunca vale em produção. */
   basicAuthInDev?: boolean;
+  /**
+   * O app autentica no próprio backend (OIDC/cookies/tokens). O BFF não cria sessão
+   * nem OIDC: apenas encaminha cookies, Authorization e WebSocket ao gateway.
+   */
+  appAuth?: boolean;
   /** Como o BFF e o frontend são montados no build gerenciado do Hostinger. */
   build: {
     rootDirectory: string;

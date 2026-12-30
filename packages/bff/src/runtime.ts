@@ -4,7 +4,7 @@ import type { BffEnvironment } from "./assertion.ts";
 import { OidcProvider } from "./oidc.ts";
 import type { OidcClaims, OidcConfig, OidcTransaction } from "./oidc.ts";
 
-export type BffAuthMode = "public" | "session";
+export type BffAuthMode = "public" | "session" | "app";
 export type BffMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
 export interface BffRoute {
@@ -32,6 +32,8 @@ export interface BffSiteConfig {
   allowAnonymousTicket?: boolean;
   /** Rota de WebSocket/ticket emitida pelo edge-auth para esta sessão. */
   ticket?: BffTicketRoute;
+  /** O app autentica no backend: o BFF encaminha cookies, Authorization e WebSocket. */
+  appAuth?: boolean;
   /** Caminho relativo ao diretório de execução do BFF. */
   staticRoot?: string;
 }
@@ -133,9 +135,16 @@ export function validateSiteConfig(value: unknown): BffSiteConfig {
       route.path === "/*" || route.path === "/api/*" || /\s/.test(route.path)) {
       throw new BffConfigError(`caminho inválido na rota ${route.id}`);
     }
-    if (route.auth !== "public" && route.auth !== "session") throw new BffConfigError(`auth não suportada no BFF: ${route.id}`);
+    if (route.auth !== "public" && route.auth !== "session" && route.auth !== "app") throw new BffConfigError(`auth não suportada no BFF: ${route.id}`);
     if (typeof route.service !== "string" || route.service.length === 0) throw new BffConfigError(`serviço ausente na rota ${route.id}`);
     routes.push(route as BffRoute);
+  }
+  if (config.appAuth !== undefined && typeof config.appAuth !== "boolean") throw new BffConfigError("appAuth precisa ser booleano");
+  if (routes.some((route) => route.auth === "app") && config.appAuth !== true) {
+    throw new BffConfigError("rotas auth app exigem appAuth");
+  }
+  if (config.appAuth === true && routes.some((route) => route.auth !== "app")) {
+    throw new BffConfigError("appAuth exige que todas as rotas sejam auth app");
   }
   if (config.allowDevLogin === true && config.environment !== "dev") throw new BffConfigError("login de desenvolvimento só existe em dev");
   if (config.allowAnonymousTicket === true && config.environment !== "dev") {
@@ -158,6 +167,7 @@ export function validateSiteConfig(value: unknown): BffSiteConfig {
   }
   return {
     schemaVersion: 1, site: config.site, environment: config.environment, publicOrigin, routes,
+    ...(config.appAuth === true ? { appAuth: true } : {}),
     allowDevLogin: config.allowDevLogin === true,
     allowAnonymousTicket: config.allowAnonymousTicket === true,
     ...(config.ticket ? { ticket: { method: config.ticket.method, path: config.ticket.path } } : {}),
@@ -244,7 +254,15 @@ function safeReturnTo(value: string | null): string {
  * Runtime de BFF sem estado: Allowlist explícita do manifesto, sessão HMAC,
  * CSRF em mutações autenticadas, proxy com token de serviço/asserção e SPA.
  */
-export function createBffRuntime(options: BffRuntimeOptions): { handle(request: Request): Promise<Response> } {
+export function createBffRuntime(options: BffRuntimeOptions): {
+  handle(request: Request): Promise<Response>;
+  handleWebSocket(request: Request, server: { upgrade(request: Request, options?: { data?: unknown }): boolean }): Promise<Response | undefined>;
+  websocket: {
+    open(ws: any): void;
+    message(ws: any, message: unknown): void;
+    close(ws: any): void;
+  };
+} {
   const config = validateSiteConfig(options.config);
   if (options.sessionSecret.length < 32) throw new BffConfigError("BFF_SESSION_SECRET precisa de pelo menos 32 caracteres");
   if (options.gatewayToken.length < 16) throw new BffConfigError("BFF_GATEWAY_TOKEN ausente ou curto demais");
@@ -382,29 +400,42 @@ export function createBffRuntime(options: BffRuntimeOptions): { handle(request: 
 
   async function proxy(request: Request, url: URL, route: BffRoute, user: { sub: string; roles: string[] } | null): Promise<Response> {
     const method = request.method.toUpperCase();
+    const appAuth = route.auth === "app";
     if (route.auth === "session") {
       if (!user) return json(401, { error: "sessão ausente ou expirada" });
       if (!["GET", "HEAD"].includes(method) && !originAllowed(request)) {
         return json(403, { error: "origem não permitida para mutação autenticada" });
       }
     }
+    const bodyLimit = appAuth ? Math.max(maxBodyBytes, 32 * 1024 * 1024) : maxBodyBytes;
     const declaredLength = Number(request.headers.get("content-length") ?? "0");
-    if (Number.isFinite(declaredLength) && declaredLength > maxBodyBytes) return json(413, { error: "corpo acima do limite" });
+    if (Number.isFinite(declaredLength) && declaredLength > bodyLimit) return json(413, { error: "corpo acima do limite" });
     let body: ArrayBuffer | undefined;
     if (!["GET", "HEAD"].includes(method)) {
       body = await request.arrayBuffer();
-      if (body.byteLength > maxBodyBytes) return json(413, { error: "corpo acima do limite" });
+      if (body.byteLength > bodyLimit) return json(413, { error: "corpo acima do limite" });
     }
     const headers = new Headers();
     for (const [name, value] of request.headers) {
       const lower = name.toLowerCase();
+      if (appAuth && (lower === "cookie" || lower === "authorization")) {
+        headers.set(name, value);
+        continue;
+      }
       if (FORBIDDEN_HEADERS.has(lower) || lower.startsWith("x-bff-") || lower.startsWith("x-edge-") || lower === "x-forwarded-for") continue;
+      if (lower === "x-service-token") continue;
       headers.set(name, value);
     }
-    headers.set("authorization", `Bearer ${options.gatewayToken}`);
+    if (appAuth) {
+      const forwardedFor = request.headers.get("x-forwarded-for") ?? request.headers.get("cf-connecting-ip");
+      if (forwardedFor) headers.set("x-forwarded-for", forwardedFor);
+      headers.set("x-service-token", options.gatewayToken);
+    } else {
+      headers.set("authorization", `Bearer ${options.gatewayToken}`);
+    }
     headers.set("x-forwarded-host", url.host);
     headers.set("x-forwarded-proto", url.protocol.replace(/:$/, ""));
-    if (user) {
+    if (user && !appAuth) {
       const nowSeconds = Math.floor(now() / 1000);
       const assertion = await signIdentityAssertion({
         v: 1,
@@ -424,18 +455,24 @@ export function createBffRuntime(options: BffRuntimeOptions): { handle(request: 
     let upstream: Response;
     try {
       upstream = await fetchImpl(upstreamUrl, { method, headers, body, redirect: "manual" });
-    } catch {
+    } catch (error) {
+      console.error(`[bff] falha no upstream ${method} ${url.pathname}: ${error instanceof Error ? error.message : "erro"}`);
       return json(502, { error: "serviço temporariamente indisponível" });
     }
     const responseHeaders = new Headers();
     for (const [name, value] of upstream.headers) {
       const lower = name.toLowerCase();
-      if (["content-length", "content-encoding", "transfer-encoding", "connection", "set-cookie"].includes(lower)) continue;
+      if (["content-length", "content-encoding", "transfer-encoding", "connection"].includes(lower)) continue;
+      if (lower === "set-cookie" && !appAuth) continue;
       responseHeaders.append(name, value);
     }
     responseHeaders.set("x-content-type-options", "nosniff");
     responseHeaders.set("cache-control", upstream.headers.get("cache-control") ?? "no-store");
-    return new Response(await upstream.arrayBuffer(), { status: upstream.status, statusText: upstream.statusText, headers: responseHeaders });
+    return new Response(appAuth ? upstream.body : await upstream.arrayBuffer(), {
+      status: upstream.status,
+      statusText: upstream.statusText,
+      headers: responseHeaders,
+    });
   }
 
   async function handleRequest(request: Request): Promise<Response> {
@@ -555,6 +592,90 @@ export function createBffRuntime(options: BffRuntimeOptions): { handle(request: 
       return json(404, { error: "rota não encontrada" });
   }
 
+  interface UpgradeServer {
+    upgrade(request: Request, options?: { data?: unknown }): boolean;
+  }
+
+  function relay(target: { send(data: unknown): void }, data: unknown): void {
+    try {
+      if (typeof data === "string") target.send(data);
+      else if (data instanceof ArrayBuffer) target.send(new Uint8Array(data));
+      else if (ArrayBuffer.isView(data)) {
+        target.send(new Uint8Array(data.buffer, data.byteOffset, data.byteLength));
+      } else if (data && typeof (data as { arrayBuffer?: unknown }).arrayBuffer === "function") {
+        void (data as { arrayBuffer(): Promise<ArrayBuffer> }).arrayBuffer()
+          .then((buffer) => target.send(new Uint8Array(buffer)))
+          .catch(() => {});
+      }
+    } catch {
+      // O par pode ter fechado durante a entrega; os handlers de close encerram os dois lados.
+    }
+  }
+
+  /**
+   * Encaminha um upgrade WebSocket (SignalR) ao backend quando a rota é do tipo app.
+   * A autenticação continua sendo a do app: cookies e Authorization seguem intactos.
+   */
+  async function handleWebSocket(request: Request, server: UpgradeServer): Promise<Response | undefined> {
+    const url = new URL(request.url);
+    const publicHost = new URL(config.publicOrigin).host;
+    if (config.environment !== "dev" && url.host !== publicHost) return json(404, { error: "rota não encontrada" });
+    if (request.method !== "GET") return json(405, { error: "método não permitido" });
+    const route = config.routes.find((item) =>
+      item.method === "GET" && item.auth === "app" && pathMatches(item.path, url.pathname));
+    if (!route || config.appAuth !== true) return json(404, { error: "rota não encontrada" });
+
+    const upstreamUrl = new URL(url.pathname + url.search, backend.href);
+    upstreamUrl.protocol = backend.protocol === "https:" ? "wss:" : "ws:";
+    const headers = new Headers();
+    for (const name of ["cookie", "authorization", "origin", "user-agent"]) {
+      const value = request.headers.get(name);
+      if (value) headers.set(name, value);
+    }
+    headers.set("x-service-token", options.gatewayToken);
+    headers.set("x-forwarded-host", url.host);
+    headers.set("x-forwarded-proto", url.protocol.replace(/:$/, ""));
+    const forwardedFor = request.headers.get("x-forwarded-for") ?? request.headers.get("cf-connecting-ip");
+    if (forwardedFor) headers.set("x-forwarded-for", forwardedFor);
+
+    let upstream: any;
+    try {
+      upstream = new (globalThis as unknown as { WebSocket: new (url: string, init: { headers: Record<string, string> }) => any })
+        .WebSocket(upstreamUrl.href, { headers: Object.fromEntries(headers.entries()) });
+      await new Promise<void>((resolvePromise, rejectPromise) => {
+        const timer = setTimeout(() => rejectPromise(new Error("tempo esgotado")), 15000);
+        upstream.addEventListener("open", () => { clearTimeout(timer); resolvePromise(); }, { once: true });
+        upstream.addEventListener("error", () => { clearTimeout(timer); rejectPromise(new Error("falha no upstream")); }, { once: true });
+      });
+    } catch (error) {
+      try { upstream?.close(); } catch { /* já fechado */ }
+      console.error(`[bff] falha no WebSocket ${url.pathname}: ${error instanceof Error ? error.message : "erro"}`);
+      return json(502, { error: "serviço temporariamente indisponível" });
+    }
+    if (!server.upgrade(request, { data: { upstream } })) {
+      try { upstream.close(); } catch { /* já fechado */ }
+      return json(502, { error: "upgrade WebSocket recusado" });
+    }
+    return undefined;
+  }
+
+  const websocket = {
+    open(ws: any): void {
+      const upstream = ws.data?.upstream;
+      if (!upstream) { ws.close(); return; }
+      upstream.addEventListener("message", (event: { data: unknown }) => relay(ws, event.data));
+      upstream.addEventListener("close", () => { try { ws.close(); } catch { /* já fechado */ } });
+      upstream.addEventListener("error", () => { try { ws.close(); } catch { /* já fechado */ } });
+    },
+    message(ws: any, message: unknown): void {
+      const upstream = ws.data?.upstream;
+      if (upstream) relay(upstream, message);
+    },
+    close(ws: any): void {
+      try { ws.data?.upstream?.close(); } catch { /* já fechado */ }
+    },
+  };
+
   return {
     async handle(request: Request): Promise<Response> {
       const response = await handleRequest(request);
@@ -563,5 +684,7 @@ export function createBffRuntime(options: BffRuntimeOptions): { handle(request: 
       headers.set("x-robots-tag", "noindex, nofollow");
       return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
     },
+    handleWebSocket,
+    websocket,
   };
 }

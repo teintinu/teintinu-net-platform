@@ -120,41 +120,62 @@ na Cloudflare, com escopo mínimo, e cadastrados no GitHub/cofre.
 O runner do GitHub Actions também está indisponível (jobs `queued`), o que não
 é um secret, mas bloqueia a validação dos PRs e dos workflows.
 
-## 4. Ecovila
+## 4. Ecovila — produção 1.0.0
 
 - **Dev desativado**; não há ambiente para preencher. O GitHub `dev` ainda tem
   `HOSTINGER_DOMAIN`/secrets antigos e pode ser limpo.
-- **Produção legada** (namespace `ecovila`): Secret `ecovila-env` com
-  `MONGO_URL`, `MONGO_DB`, `PUBLIC_SITE_URL`; está funcionando.
-- **Futura produção no Hostinger:** BFF `BFF_GATEWAY_TOKEN`,
-  `BFF_SESSION_SECRET`, `EDGE_IDENTITY_SECRET`, `BACKEND_BASE_URL`; backend
-  `MONGO_URL`, `MONGO_DB`, `PUBLIC_SITE_URL` e, se o chat estiver ligado,
-  `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`. Não há Google/OIDC no contrato atual.
+- **Hostinger de produção** `treasured-powderblue-leopard-91.hostingersite.com`
+  (alias `ecovila.teintinu.com`): `BFF_GATEWAY_TOKEN`, `BFF_SESSION_SECRET`,
+  `EDGE_IDENTITY_SECRET`, `BACKEND_BASE_URL=https://gw-ecovila.teintinu.com`.
+- **Kubernetes `ecovila`:**
+  - Secret `ecovila-api-env` com `LLM_API_KEY` (cópia autorizada de
+    `fred/dh-env/DEEPSEEK_API_KEY`, decisão do usuário de 30/12/2026);
+  - `ghcr-pull` copiado para o namespace;
+  - consumidor `ecovila-production-bff` no `edge-auth-secrets`.
+- **Produção legada preservada para rollback:** Secret `ecovila-env`
+  (`MONGO_URL`, `MONGO_DB`, `PUBLIC_SITE_URL`); o Deployment legado
+  `ecovila/ecovila` está em `0/0` e usa o mesmo Mongo.
+- Tag `v1.0.0` em `7b293839…`; imagem final
+  `ghcr.io/teintinu/ecovila-api:sha-7b29383…`; BFF build `01a2c82d-…`.
 
-## 5. GarageStack
+## 5. GarageStack — produção 1.0.0
 
 - **Dev desativado**; não há ambiente para preencher. O namespace, site, DNS e
-  Access de dev foram removidos.
-- **Produção legada** (namespace `garagestack`): Secret `garagestack-secrets`
-  com `ABRP_USER_TOKEN`, `MOBILE_DEVICE_TOKEN`, `MQTT_BROKER_PASSWORD`,
-  `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `OPENCHARGEMAP_API_KEY`,
-  `POSTGRES_PASSWORD`, `SAIC_PASSWORD`, `SAIC_USER`, `VAPID_PRIVATE_KEY`,
-  `VAPID_PUBLIC_KEY`; configurações não secretas em `garagestack-config`.
-- **Futura produção no Hostinger:** BFF `BFF_GATEWAY_TOKEN`,
-  `BFF_SESSION_SECRET`, `EDGE_IDENTITY_SECRET`, `OIDC_CLIENT_SECRET` e
-  `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_ALLOWED_EMAILS` ou
-  `OIDC_ALLOWED_DOMAINS`; backend com as chaves de Postgres, MQTT, SAIC, OIDC,
-  VAPID, ABRP, OpenChargeMap e `OIDC_AUTHORITY`/escopos conforme o
-  `.env.example`. Depende de janela controlada do veículo para ser validado.
+  Access de dev foram removidos (mantido apenas o manifesto de referência).
+- **Hostinger de produção** `trusty-plum-lobster-46.hostingersite.com`
+  (alias `fumaresia.teintinu.com`):
+  `BFF_GATEWAY_TOKEN`, `BFF_SESSION_SECRET`, `EDGE_IDENTITY_SECRET`,
+  `BACKEND_BASE_URL=https://gw-garagestack.teintinu.com`.
+  O BFF usa `bff.appAuth: true` (sem OIDC/sessão próprios): o login Google,
+  cookie, device/API tokens e SignalR são do backend.
+- **Kubernetes `garagestack`:** reutiliza `garagestack-secrets` e
+  `garagestack-config` já existentes (Postgres, MQTT, SAIC, OIDC Google, VAPID,
+  ABRP, OpenChargeMap e `OIDC_AUTHORITY`/escopos); `ghcr-pull` criado no
+  namespace para a imagem da tag.
+  - `garagestack-api` é a API nova; `garagestack-api-keys` é o PVC próprio de
+    DataProtection.
+  - `worker` foi atualizado para a imagem da tag; `saic-mqtt-gateway`,
+    `postgres-0` e `mosquitto` são os mesmos (uma única conexão SAIC).
+  - Consumidor `garagestack-production-bff` no `edge-auth-secrets`.
+- **Legado preservado para rollback:** Deployments `api` e `frontend` em `0/0`;
+  Ingress, Services, Secrets e Postgres/Mosquitto/SAIC continuam.
+- Tag `v1.0.0` em `ee99ca2a…`; imagens finais
+  `ghcr.io/teintinu/garagestack-api:sha-ee99ca2…` e
+  `ghcr.io/teintinu/garagestack-worker:sha-ee99ca2…`; BFF build `01a2c85b-…`.
+- Pendência operacional: o Worker ainda registra exit 139 intermitente (falha
+  anterior à migração, também presente na imagem antiga). Confirmar o login
+  Google real do proprietário no navegador.
 
 ## Prioridade imediata
 
-1. Guardar `BFF_BASIC_AUTH_PASSWORD` no cofre fora do Git; o valor atual está em
-   arquivo local temporário com permissão restrita. Se preferir, rotacione-o.
-2. Validar o login Google real em `dev.portal-cvv` com uma conta Google; o client
-   ID e a origem já estão configurados e o backend já tem saída para
-   `oauth2.googleapis.com`.
-3. Se quiser fechar a automação, emitir `HOSTINGER_API_TOKEN` e
-   `CLOUDFLARE_API_TOKEN` e cadastrar os nomes acima nos GitHub Environments.
-4. Antes de qualquer migração de produção, replicar os secrets de produção do
-   Portal/GarageStack e revisar a rotação compartilhada do Portal.
+1. Guardar `BFF_BASIC_AUTH_PASSWORD` do Portal dev no cofre fora do Git; o valor
+   atual está em arquivo local temporário com permissão restrita.
+2. Confirmar o login Google real do GarageStack no navegador e observar o Worker
+   por 24h; investigar o exit 139 intermitente.
+3. Validar o login Google real em `dev.portal-cvv` com uma conta Google.
+4. Emitir `HOSTINGER_API_TOKEN` e `CLOUDFLARE_API_TOKEN`, cadastrar variables
+   Cloudflare e restabelecer runner do GitHub Actions.
+5. Portal CVV produção 1.0.0: decisão pendente; não criar tag nem mexer no
+   legado sem autorização.
+6. Rotação de credenciais compartilhadas do Portal exige atualizar
+   `portal-env` e `portal-cvv-dev-external` juntos.

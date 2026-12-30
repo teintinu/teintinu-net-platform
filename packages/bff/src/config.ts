@@ -19,7 +19,7 @@ export function buildBffSiteConfig(
   const ticketRoutes = site.routes.filter((route) => route.auth === "ticket");
   if (ticketRoutes.length > 1) throw new Error(`site ${site.id} declara mais de uma rota de ticket`);
   for (const route of site.routes) {
-    if (route.auth !== "public" && route.auth !== "session") continue;
+    if (route.auth !== "public" && route.auth !== "session" && route.auth !== "app") continue;
     routes.push({
       id: route.id,
       method: route.method,
@@ -37,6 +37,7 @@ export function buildBffSiteConfig(
     environment,
     publicOrigin: `https://${site.environments[environment].hostname}`,
     routes,
+    appAuth: site.bff.appAuth === true,
     allowDevLogin: environment === "dev" && routes.some((route) => route.auth === "session"),
     allowAnonymousTicket: environment === "dev" && site.bff.allowAnonymousTicketInDev === true,
     ...(ticket ? { ticket } : {}),

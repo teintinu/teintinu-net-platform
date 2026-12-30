@@ -103,9 +103,10 @@ Quando os BFFs de `dev` forem implantados, os nomes previstos são:
   é o Portal CVV, que autentica dentro do WebSocket e não exige esse login;
   Ecovila e GarageStack não têm dev. Produção não aceita esse login.
 - `OIDC_ISSUER`, `OIDC_CLIENT_ID` e `OIDC_CLIENT_SECRET`: obrigatórios em
-  produção para sites com rota BFF `auth: session` (por exemplo, o eventual
-  GarageStack de produção). O Portal CVV atual usa autenticação no WebSocket e
-  rotas públicas do BFF; o Ecovila também não tem rota de sessão. O issuer é a
+  produção para sites com rota BFF `auth: session`. O Portal CVV usa autenticação
+  no WebSocket e rotas públicas do BFF; o Ecovila não tem rota de sessão. O
+  GarageStack de produção usa `bff.appAuth: true`: o Google OIDC fica no backend
+  (`OIDC_*` em `garagestack-secrets`/`garagestack-config`), não no BFF. O issuer é a
   URL do provedor (ex.: `https://auth.exemplo.com/realms/teintinu`), o client ID
   fica no app OIDC e o secret é gerado no provedor. `OIDC_REDIRECT_URI` é
   opcional e tem padrão `https://<hostname>/auth/callback`. É preciso configurar
@@ -196,11 +197,17 @@ e dev juntos. O Mongo (`portal` em `mongo.portal`) e o Redis
 do Mongo de produção deve ser feito antes de qualquer manutenção nesse arranjo.
 
 O GarageStack não tem mais ambiente dev: o carro aceita uma única conexão SAIC
-por vez e um segundo ambiente não pode ser validado sem disputar o veículo. O
-legado `fumaresia.teintinu.com` permanece ativo; o manifesto ainda descreve o
-backend de demo para referência, mas não há namespace, rota, CNAME, Access nem
-site Hostinger de dev provisionado. O Ecovila também teve o dev desativado por
-ser um site simples.
+por vez e um segundo ambiente não pode ser validado sem disputar o veículo.
+Produção 1.0.0 em `https://fumaresia.teintinu.com` (Hostinger + BFF
+`appAuth` → `gw-garagestack.teintinu.com`). A autenticação é do app: Google
+OIDC, cookie de sessão, tokens de dispositivo/API e SignalR. O BFF encaminha
+cookies/`Authorization`, redirecionamentos e WebSocket, e usa `X-Service-Token`
+para que o gateway valide o BFF sem trocar o `Authorization` do usuário.
+O legado `api`/`frontend` ficou em `0/0`, preservado para rollback.
+
+O Ecovila teve o dev desativado por ser um site simples; produção 1.0.0 em
+`https://ecovila.teintinu.com` (Tag v1.0.0, backend `ecovila-api`, legado
+`ecovila` em `0/0`).
 
 ## 7. Token do conector do túnel
 

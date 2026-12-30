@@ -4,7 +4,7 @@ import { isRecord } from "./json.ts";
 import type { AuthMode, EnvironmentName, RouteSpec, SiteManifest } from "./types.ts";
 
 const ENVIRONMENTS: EnvironmentName[] = ["dev", "production"];
-const AUTH_MODES: AuthMode[] = ["public", "session", "service-token", "ticket", "access"];
+const AUTH_MODES: AuthMode[] = ["public", "session", "service-token", "ticket", "access", "app"];
 const KUBE_NAME = /^[a-z0-9]([-a-z0-9]*[a-z0-9])?$/;
 const OCI_REPOSITORY = /^[a-z0-9][a-z0-9.-]*(?::\d+)?\/[a-z0-9][a-z0-9._-]*(?:\/[a-z0-9][a-z0-9._-]*)*$/;
 const FORBIDDEN_BFF_SECRET = [
@@ -117,6 +117,9 @@ export function validateSiteManifest(value: unknown): string[] {
     }
     if (bff.basicAuthInDev !== undefined && typeof bff.basicAuthInDev !== "boolean") {
       issues.push("bff.basicAuthInDev deve ser booleano");
+    }
+    if (bff.appAuth !== undefined && typeof bff.appAuth !== "boolean") {
+      issues.push("bff.appAuth deve ser booleano");
     }
     if (!Array.isArray(bff.secrets) || bff.secrets.length === 0) {
       issues.push("bff.secrets deve listar os nomes obrigatórios");
@@ -324,6 +327,17 @@ export function validateSiteManifest(value: unknown): string[] {
         if (routeKeys.has(key)) issues.push(`rota duplicada: ${key}`);
         routeKeys.add(key);
       }
+    }
+  }
+
+  if (Array.isArray(routes)) {
+    const appRoutes = routes.filter((route) => isRecord(route) && route.auth === "app");
+    const hasAppAuth = isRecord(bff) && bff.appAuth === true;
+    if (appRoutes.length > 0 && !hasAppAuth) {
+      issues.push("rotas com auth app exigem bff.appAuth");
+    }
+    if (hasAppAuth && routes.some((route) => !isRecord(route) || route.auth !== "app")) {
+      issues.push("bff.appAuth exige que todas as rotas sejam auth app");
     }
   }
 

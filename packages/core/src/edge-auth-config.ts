@@ -66,7 +66,8 @@ export function buildEdgeAuthConfig(
     const routes: EdgeAuthRoute[] = [];
     const ticketRoutes: EdgeAuthRoute[] = [];
     for (const route of site.routes) {
-      if (route.auth === "public") routes.push({ method: route.method, path: route.path });
+      if (route.auth === "app") routes.push({ method: route.method, path: route.path });
+      else if (route.auth === "public") routes.push({ method: route.method, path: route.path });
       else if (route.auth === "session") routes.push({ method: route.method, path: route.path, requiresUser: true });
       else if (route.auth === "ticket") ticketRoutes.push({ method: route.method, path: route.path });
     }

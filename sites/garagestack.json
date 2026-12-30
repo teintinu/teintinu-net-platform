@@ -5,7 +5,9 @@
   "repository": "teintinu/GarageStack",
   "localPath": "/Users/teintinu/dsv/GarageStack-mg4urban",
   "productionHostname": "fumaresia.teintinu.com",
-  "disabledEnvironments": ["dev"],
+  "disabledEnvironments": [
+    "dev"
+  ],
   "environments": {
     "dev": {
       "hostname": "dev.fumaresia.teintinu.com",
@@ -22,7 +24,12 @@
   },
   "bff": {
     "runtime": "bun",
-    "secrets": ["BFF_GATEWAY_TOKEN", "BFF_SESSION_SECRET", "OIDC_CLIENT_SECRET", "EDGE_IDENTITY_SECRET"],
+    "appAuth": true,
+    "secrets": [
+      "BFF_GATEWAY_TOKEN",
+      "BFF_SESSION_SECRET",
+      "EDGE_IDENTITY_SECRET"
+    ],
     "build": {
       "rootDirectory": "frontend",
       "bffDirectory": "hostinger-bff",
@@ -41,16 +48,50 @@
     "environments": {
       "dev": {
         "namespace": "garagestack-dev",
-        "manifests": ["deploy/dev/kubernetes.yaml"]
+        "manifests": [
+          "deploy/dev/kubernetes.yaml"
+        ]
+      },
+      "production": {
+        "namespace": "garagestack",
+        "manifests": [
+          "deploy/production/kubernetes.yaml"
+        ]
       }
     }
   },
-  "migrations": ["src/GarageStack.Data/Migrations"],
+  "migrations": [
+    "src/GarageStack.Data/Migrations"
+  ],
   "pages": [
-    { "id": "dashboard", "title": "Painel", "services": ["garagestack-api"] },
-    { "id": "trips", "title": "Viagens", "services": ["garagestack-api"] },
-    { "id": "notifications", "title": "Notificações", "services": ["garagestack-api"] },
-    { "id": "settings", "title": "Configurações", "services": ["garagestack-api"] }
+    {
+      "id": "dashboard",
+      "title": "Painel",
+      "services": [
+        "garagestack-api"
+      ]
+    },
+    {
+      "id": "trips",
+      "title": "Viagens",
+      "services": [
+        "garagestack-api"
+      ]
+    },
+    {
+      "id": "notifications",
+      "title": "Notificações",
+      "services": [
+        "garagestack-api"
+      ]
+    },
+    {
+      "id": "settings",
+      "title": "Configurações",
+      "services": [
+        "garagestack-api"
+      ]
+    }
   ],
   "services": [
     {
@@ -62,17 +103,1517 @@
     }
   ],
   "routes": [
-    { "id": "auth-me", "method": "GET", "path": "/api/auth/me", "service": "garagestack-api", "auth": "session" },
-    { "id": "vehicles-read", "method": "GET", "path": "/api/vehicles/*", "service": "garagestack-api", "auth": "session" },
-    { "id": "vehicles-write", "method": "POST", "path": "/api/vehicles/*", "service": "garagestack-api", "auth": "session" },
-    { "id": "notifications", "method": "GET", "path": "/api/notifications/*", "service": "garagestack-api", "auth": "session" },
-    { "id": "push", "method": "POST", "path": "/api/push/*", "service": "garagestack-api", "auth": "session" },
-    { "id": "settings", "method": "GET", "path": "/api/settings", "service": "garagestack-api", "auth": "session" }
+    {
+      "id": "api-auth-root-get",
+      "method": "GET",
+      "path": "/api/auth",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-auth-root-post",
+      "method": "POST",
+      "path": "/api/auth",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-auth-root-put",
+      "method": "PUT",
+      "path": "/api/auth",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-auth-root-patch",
+      "method": "PATCH",
+      "path": "/api/auth",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-auth-root-delete",
+      "method": "DELETE",
+      "path": "/api/auth",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-auth-sub-get",
+      "method": "GET",
+      "path": "/api/auth/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-auth-sub-post",
+      "method": "POST",
+      "path": "/api/auth/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-auth-sub-put",
+      "method": "PUT",
+      "path": "/api/auth/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-auth-sub-patch",
+      "method": "PATCH",
+      "path": "/api/auth/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-auth-sub-delete",
+      "method": "DELETE",
+      "path": "/api/auth/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-calendar-root-get",
+      "method": "GET",
+      "path": "/api/calendar",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-calendar-root-post",
+      "method": "POST",
+      "path": "/api/calendar",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-calendar-root-put",
+      "method": "PUT",
+      "path": "/api/calendar",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-calendar-root-patch",
+      "method": "PATCH",
+      "path": "/api/calendar",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-calendar-root-delete",
+      "method": "DELETE",
+      "path": "/api/calendar",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-calendar-sub-get",
+      "method": "GET",
+      "path": "/api/calendar/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-calendar-sub-post",
+      "method": "POST",
+      "path": "/api/calendar/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-calendar-sub-put",
+      "method": "PUT",
+      "path": "/api/calendar/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-calendar-sub-patch",
+      "method": "PATCH",
+      "path": "/api/calendar/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-calendar-sub-delete",
+      "method": "DELETE",
+      "path": "/api/calendar/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-client-errors-root-get",
+      "method": "GET",
+      "path": "/api/client-errors",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-client-errors-root-post",
+      "method": "POST",
+      "path": "/api/client-errors",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-client-errors-root-put",
+      "method": "PUT",
+      "path": "/api/client-errors",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-client-errors-root-patch",
+      "method": "PATCH",
+      "path": "/api/client-errors",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-client-errors-root-delete",
+      "method": "DELETE",
+      "path": "/api/client-errors",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-client-errors-sub-get",
+      "method": "GET",
+      "path": "/api/client-errors/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-client-errors-sub-post",
+      "method": "POST",
+      "path": "/api/client-errors/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-client-errors-sub-put",
+      "method": "PUT",
+      "path": "/api/client-errors/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-client-errors-sub-patch",
+      "method": "PATCH",
+      "path": "/api/client-errors/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-client-errors-sub-delete",
+      "method": "DELETE",
+      "path": "/api/client-errors/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-dawarich-root-get",
+      "method": "GET",
+      "path": "/api/dawarich",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-dawarich-root-post",
+      "method": "POST",
+      "path": "/api/dawarich",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-dawarich-root-put",
+      "method": "PUT",
+      "path": "/api/dawarich",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-dawarich-root-patch",
+      "method": "PATCH",
+      "path": "/api/dawarich",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-dawarich-root-delete",
+      "method": "DELETE",
+      "path": "/api/dawarich",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-dawarich-sub-get",
+      "method": "GET",
+      "path": "/api/dawarich/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-dawarich-sub-post",
+      "method": "POST",
+      "path": "/api/dawarich/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-dawarich-sub-put",
+      "method": "PUT",
+      "path": "/api/dawarich/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-dawarich-sub-patch",
+      "method": "PATCH",
+      "path": "/api/dawarich/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-dawarich-sub-delete",
+      "method": "DELETE",
+      "path": "/api/dawarich/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-demo-root-get",
+      "method": "GET",
+      "path": "/api/demo",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-demo-root-post",
+      "method": "POST",
+      "path": "/api/demo",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-demo-root-put",
+      "method": "PUT",
+      "path": "/api/demo",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-demo-root-patch",
+      "method": "PATCH",
+      "path": "/api/demo",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-demo-root-delete",
+      "method": "DELETE",
+      "path": "/api/demo",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-demo-sub-get",
+      "method": "GET",
+      "path": "/api/demo/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-demo-sub-post",
+      "method": "POST",
+      "path": "/api/demo/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-demo-sub-put",
+      "method": "PUT",
+      "path": "/api/demo/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-demo-sub-patch",
+      "method": "PATCH",
+      "path": "/api/demo/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-demo-sub-delete",
+      "method": "DELETE",
+      "path": "/api/demo/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-diagnostics-root-get",
+      "method": "GET",
+      "path": "/api/diagnostics",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-diagnostics-root-post",
+      "method": "POST",
+      "path": "/api/diagnostics",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-diagnostics-root-put",
+      "method": "PUT",
+      "path": "/api/diagnostics",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-diagnostics-root-patch",
+      "method": "PATCH",
+      "path": "/api/diagnostics",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-diagnostics-root-delete",
+      "method": "DELETE",
+      "path": "/api/diagnostics",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-diagnostics-sub-get",
+      "method": "GET",
+      "path": "/api/diagnostics/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-diagnostics-sub-post",
+      "method": "POST",
+      "path": "/api/diagnostics/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-diagnostics-sub-put",
+      "method": "PUT",
+      "path": "/api/diagnostics/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-diagnostics-sub-patch",
+      "method": "PATCH",
+      "path": "/api/diagnostics/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-diagnostics-sub-delete",
+      "method": "DELETE",
+      "path": "/api/diagnostics/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-export-root-get",
+      "method": "GET",
+      "path": "/api/export",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-export-root-post",
+      "method": "POST",
+      "path": "/api/export",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-export-root-put",
+      "method": "PUT",
+      "path": "/api/export",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-export-root-patch",
+      "method": "PATCH",
+      "path": "/api/export",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-export-root-delete",
+      "method": "DELETE",
+      "path": "/api/export",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-export-sub-get",
+      "method": "GET",
+      "path": "/api/export/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-export-sub-post",
+      "method": "POST",
+      "path": "/api/export/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-export-sub-put",
+      "method": "PUT",
+      "path": "/api/export/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-export-sub-patch",
+      "method": "PATCH",
+      "path": "/api/export/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-export-sub-delete",
+      "method": "DELETE",
+      "path": "/api/export/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-gateway-root-get",
+      "method": "GET",
+      "path": "/api/gateway",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-gateway-root-post",
+      "method": "POST",
+      "path": "/api/gateway",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-gateway-root-put",
+      "method": "PUT",
+      "path": "/api/gateway",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-gateway-root-patch",
+      "method": "PATCH",
+      "path": "/api/gateway",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-gateway-root-delete",
+      "method": "DELETE",
+      "path": "/api/gateway",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-gateway-sub-get",
+      "method": "GET",
+      "path": "/api/gateway/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-gateway-sub-post",
+      "method": "POST",
+      "path": "/api/gateway/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-gateway-sub-put",
+      "method": "PUT",
+      "path": "/api/gateway/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-gateway-sub-patch",
+      "method": "PATCH",
+      "path": "/api/gateway/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-gateway-sub-delete",
+      "method": "DELETE",
+      "path": "/api/gateway/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-health-root-get",
+      "method": "GET",
+      "path": "/api/health",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-health-root-post",
+      "method": "POST",
+      "path": "/api/health",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-health-root-put",
+      "method": "PUT",
+      "path": "/api/health",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-health-root-patch",
+      "method": "PATCH",
+      "path": "/api/health",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-health-root-delete",
+      "method": "DELETE",
+      "path": "/api/health",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-health-sub-get",
+      "method": "GET",
+      "path": "/api/health/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-health-sub-post",
+      "method": "POST",
+      "path": "/api/health/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-health-sub-put",
+      "method": "PUT",
+      "path": "/api/health/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-health-sub-patch",
+      "method": "PATCH",
+      "path": "/api/health/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-health-sub-delete",
+      "method": "DELETE",
+      "path": "/api/health/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-logs-root-get",
+      "method": "GET",
+      "path": "/api/logs",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-logs-root-post",
+      "method": "POST",
+      "path": "/api/logs",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-logs-root-put",
+      "method": "PUT",
+      "path": "/api/logs",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-logs-root-patch",
+      "method": "PATCH",
+      "path": "/api/logs",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-logs-root-delete",
+      "method": "DELETE",
+      "path": "/api/logs",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-logs-sub-get",
+      "method": "GET",
+      "path": "/api/logs/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-logs-sub-post",
+      "method": "POST",
+      "path": "/api/logs/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-logs-sub-put",
+      "method": "PUT",
+      "path": "/api/logs/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-logs-sub-patch",
+      "method": "PATCH",
+      "path": "/api/logs/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-logs-sub-delete",
+      "method": "DELETE",
+      "path": "/api/logs/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-map-root-get",
+      "method": "GET",
+      "path": "/api/map",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-map-root-post",
+      "method": "POST",
+      "path": "/api/map",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-map-root-put",
+      "method": "PUT",
+      "path": "/api/map",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-map-root-patch",
+      "method": "PATCH",
+      "path": "/api/map",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-map-root-delete",
+      "method": "DELETE",
+      "path": "/api/map",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-map-sub-get",
+      "method": "GET",
+      "path": "/api/map/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-map-sub-post",
+      "method": "POST",
+      "path": "/api/map/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-map-sub-put",
+      "method": "PUT",
+      "path": "/api/map/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-map-sub-patch",
+      "method": "PATCH",
+      "path": "/api/map/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-map-sub-delete",
+      "method": "DELETE",
+      "path": "/api/map/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-mcp-root-get",
+      "method": "GET",
+      "path": "/api/mcp",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-mcp-root-post",
+      "method": "POST",
+      "path": "/api/mcp",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-mcp-root-put",
+      "method": "PUT",
+      "path": "/api/mcp",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-mcp-root-patch",
+      "method": "PATCH",
+      "path": "/api/mcp",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-mcp-root-delete",
+      "method": "DELETE",
+      "path": "/api/mcp",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-mcp-sub-get",
+      "method": "GET",
+      "path": "/api/mcp/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-mcp-sub-post",
+      "method": "POST",
+      "path": "/api/mcp/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-mcp-sub-put",
+      "method": "PUT",
+      "path": "/api/mcp/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-mcp-sub-patch",
+      "method": "PATCH",
+      "path": "/api/mcp/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-mcp-sub-delete",
+      "method": "DELETE",
+      "path": "/api/mcp/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-notifications-root-get",
+      "method": "GET",
+      "path": "/api/notifications",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-notifications-root-post",
+      "method": "POST",
+      "path": "/api/notifications",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-notifications-root-put",
+      "method": "PUT",
+      "path": "/api/notifications",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-notifications-root-patch",
+      "method": "PATCH",
+      "path": "/api/notifications",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-notifications-root-delete",
+      "method": "DELETE",
+      "path": "/api/notifications",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-notifications-sub-get",
+      "method": "GET",
+      "path": "/api/notifications/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-notifications-sub-post",
+      "method": "POST",
+      "path": "/api/notifications/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-notifications-sub-put",
+      "method": "PUT",
+      "path": "/api/notifications/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-notifications-sub-patch",
+      "method": "PATCH",
+      "path": "/api/notifications/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-notifications-sub-delete",
+      "method": "DELETE",
+      "path": "/api/notifications/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-openapi-root-get",
+      "method": "GET",
+      "path": "/api/openapi",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-openapi-root-post",
+      "method": "POST",
+      "path": "/api/openapi",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-openapi-root-put",
+      "method": "PUT",
+      "path": "/api/openapi",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-openapi-root-patch",
+      "method": "PATCH",
+      "path": "/api/openapi",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-openapi-root-delete",
+      "method": "DELETE",
+      "path": "/api/openapi",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-openapi-sub-get",
+      "method": "GET",
+      "path": "/api/openapi/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-openapi-sub-post",
+      "method": "POST",
+      "path": "/api/openapi/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-openapi-sub-put",
+      "method": "PUT",
+      "path": "/api/openapi/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-openapi-sub-patch",
+      "method": "PATCH",
+      "path": "/api/openapi/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-openapi-sub-delete",
+      "method": "DELETE",
+      "path": "/api/openapi/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-push-root-get",
+      "method": "GET",
+      "path": "/api/push",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-push-root-post",
+      "method": "POST",
+      "path": "/api/push",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-push-root-put",
+      "method": "PUT",
+      "path": "/api/push",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-push-root-patch",
+      "method": "PATCH",
+      "path": "/api/push",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-push-root-delete",
+      "method": "DELETE",
+      "path": "/api/push",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-push-sub-get",
+      "method": "GET",
+      "path": "/api/push/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-push-sub-post",
+      "method": "POST",
+      "path": "/api/push/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-push-sub-put",
+      "method": "PUT",
+      "path": "/api/push/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-push-sub-patch",
+      "method": "PATCH",
+      "path": "/api/push/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-push-sub-delete",
+      "method": "DELETE",
+      "path": "/api/push/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-reference-root-get",
+      "method": "GET",
+      "path": "/api/reference",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-reference-root-post",
+      "method": "POST",
+      "path": "/api/reference",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-reference-root-put",
+      "method": "PUT",
+      "path": "/api/reference",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-reference-root-patch",
+      "method": "PATCH",
+      "path": "/api/reference",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-reference-root-delete",
+      "method": "DELETE",
+      "path": "/api/reference",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-reference-sub-get",
+      "method": "GET",
+      "path": "/api/reference/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-reference-sub-post",
+      "method": "POST",
+      "path": "/api/reference/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-reference-sub-put",
+      "method": "PUT",
+      "path": "/api/reference/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-reference-sub-patch",
+      "method": "PATCH",
+      "path": "/api/reference/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-reference-sub-delete",
+      "method": "DELETE",
+      "path": "/api/reference/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-settings-root-get",
+      "method": "GET",
+      "path": "/api/settings",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-settings-root-post",
+      "method": "POST",
+      "path": "/api/settings",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-settings-root-put",
+      "method": "PUT",
+      "path": "/api/settings",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-settings-root-patch",
+      "method": "PATCH",
+      "path": "/api/settings",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-settings-root-delete",
+      "method": "DELETE",
+      "path": "/api/settings",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-settings-sub-get",
+      "method": "GET",
+      "path": "/api/settings/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-settings-sub-post",
+      "method": "POST",
+      "path": "/api/settings/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-settings-sub-put",
+      "method": "PUT",
+      "path": "/api/settings/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-settings-sub-patch",
+      "method": "PATCH",
+      "path": "/api/settings/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-settings-sub-delete",
+      "method": "DELETE",
+      "path": "/api/settings/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-tokens-root-get",
+      "method": "GET",
+      "path": "/api/tokens",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-tokens-root-post",
+      "method": "POST",
+      "path": "/api/tokens",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-tokens-root-put",
+      "method": "PUT",
+      "path": "/api/tokens",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-tokens-root-patch",
+      "method": "PATCH",
+      "path": "/api/tokens",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-tokens-root-delete",
+      "method": "DELETE",
+      "path": "/api/tokens",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-tokens-sub-get",
+      "method": "GET",
+      "path": "/api/tokens/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-tokens-sub-post",
+      "method": "POST",
+      "path": "/api/tokens/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-tokens-sub-put",
+      "method": "PUT",
+      "path": "/api/tokens/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-tokens-sub-patch",
+      "method": "PATCH",
+      "path": "/api/tokens/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-tokens-sub-delete",
+      "method": "DELETE",
+      "path": "/api/tokens/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-updates-root-get",
+      "method": "GET",
+      "path": "/api/updates",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-updates-root-post",
+      "method": "POST",
+      "path": "/api/updates",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-updates-root-put",
+      "method": "PUT",
+      "path": "/api/updates",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-updates-root-patch",
+      "method": "PATCH",
+      "path": "/api/updates",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-updates-root-delete",
+      "method": "DELETE",
+      "path": "/api/updates",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-updates-sub-get",
+      "method": "GET",
+      "path": "/api/updates/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-updates-sub-post",
+      "method": "POST",
+      "path": "/api/updates/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-updates-sub-put",
+      "method": "PUT",
+      "path": "/api/updates/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-updates-sub-patch",
+      "method": "PATCH",
+      "path": "/api/updates/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-updates-sub-delete",
+      "method": "DELETE",
+      "path": "/api/updates/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-vehicles-root-get",
+      "method": "GET",
+      "path": "/api/vehicles",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-vehicles-root-post",
+      "method": "POST",
+      "path": "/api/vehicles",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-vehicles-root-put",
+      "method": "PUT",
+      "path": "/api/vehicles",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-vehicles-root-patch",
+      "method": "PATCH",
+      "path": "/api/vehicles",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-vehicles-root-delete",
+      "method": "DELETE",
+      "path": "/api/vehicles",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-vehicles-sub-get",
+      "method": "GET",
+      "path": "/api/vehicles/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-vehicles-sub-post",
+      "method": "POST",
+      "path": "/api/vehicles/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-vehicles-sub-put",
+      "method": "PUT",
+      "path": "/api/vehicles/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-vehicles-sub-patch",
+      "method": "PATCH",
+      "path": "/api/vehicles/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-vehicles-sub-delete",
+      "method": "DELETE",
+      "path": "/api/vehicles/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-widget-root-get",
+      "method": "GET",
+      "path": "/api/widget",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-widget-root-post",
+      "method": "POST",
+      "path": "/api/widget",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-widget-root-put",
+      "method": "PUT",
+      "path": "/api/widget",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-widget-root-patch",
+      "method": "PATCH",
+      "path": "/api/widget",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-widget-root-delete",
+      "method": "DELETE",
+      "path": "/api/widget",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-widget-sub-get",
+      "method": "GET",
+      "path": "/api/widget/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-widget-sub-post",
+      "method": "POST",
+      "path": "/api/widget/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-widget-sub-put",
+      "method": "PUT",
+      "path": "/api/widget/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-widget-sub-patch",
+      "method": "PATCH",
+      "path": "/api/widget/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "api-widget-sub-delete",
+      "method": "DELETE",
+      "path": "/api/widget/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "hubs-get",
+      "method": "GET",
+      "path": "/hubs/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "hubs-post",
+      "method": "POST",
+      "path": "/hubs/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "hubs-put",
+      "method": "PUT",
+      "path": "/hubs/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "hubs-patch",
+      "method": "PATCH",
+      "path": "/hubs/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    },
+    {
+      "id": "hubs-delete",
+      "method": "DELETE",
+      "path": "/hubs/*",
+      "service": "garagestack-api",
+      "auth": "app"
+    }
   ],
   "notes": [
-    "SignalR /hubs/telemetry passa pelo túnel com Access restrito ao proprietário; polling é apenas fallback.",
-    "App iPhone, tokens de API, Home Assistant, feed de calendário e widgets continuam em hostnames próprios, fora do BFF.",
-    "As rotas com curinga representam grupos de API já existentes e devem ser refinadas na implementação do BFF.",
-    "Ambiente dev desativado em 30/12/2026: o carro aceita uma única conexão SAIC por vez, então não há dev permanente conectado ao veículo. O legado fumaresia.teintinu.com permanece ativo."
+    "O app autentica no próprio backend (Google OIDC, cookie de sessão, tokens de API/dispositivo): o BFF não tem sessão própria, encaminha cookies/Authorization e faz proxy WebSocket do SignalR.",
+    "bff.appAuth e rotas auth app foram criados para este caso; o gateway valida o BFF por X-Service-Token para não sobrescrever o Authorization do app.",
+    "App iPhone, tokens de API, Home Assistant, feed de calendário e widgets usam o mesmo hostname público e continuam atendidos pelo BFF.",
+    "Produção 1.0.0 usa a API nova `garagestack-api` no namespace legado, compartilhando Postgres, Mosquitto, Worker e gateway SAIC (uma única conexão SAIC por vez).",
+    "Ambiente dev desativado em 30/12/2026: o carro aceita uma única conexão SAIC por vez, então não há dev permanente conectado ao veículo."
   ]
 }

@@ -37,6 +37,9 @@ async function main(): Promise<void> {
     devLoginToken: process.env.BFF_DEV_LOGIN_TOKEN,
     ...(basicUser && basicPassword ? { basicAuth: { user: basicUser, password: basicPassword } } : {}),
     staticRoot: process.env.BFF_STATIC_ROOT,
+    ...(process.env.BFF_MAX_BODY_BYTES && Number.isFinite(Number(process.env.BFF_MAX_BODY_BYTES))
+      ? { maxBodyBytes: Number(process.env.BFF_MAX_BODY_BYTES) }
+      : {}),
     oidc,
     ticketIssuer: async ({ user, route }) => {
       const response = await fetch(ticketUrl, {
@@ -57,7 +60,17 @@ async function main(): Promise<void> {
     },
   });
   const port = Number(process.env.PORT ?? 3000);
-  Bun.serve({ port, hostname: "0.0.0.0", fetch: runtime.handle });
+  Bun.serve({
+    port,
+    hostname: "0.0.0.0",
+    websocket: runtime.websocket,
+    fetch(request, server) {
+      if ((request.headers.get("upgrade") ?? "").toLowerCase() === "websocket") {
+        return runtime.handleWebSocket(request, server);
+      }
+      return runtime.handle(request);
+    },
+  });
   console.log(`bff ouvindo em ${port} (${config.site}/${config.environment})`);
 }
 

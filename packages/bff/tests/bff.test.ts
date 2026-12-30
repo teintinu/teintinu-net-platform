@@ -417,3 +417,131 @@ describe("BFF Hostinger", () => {
     }
   });
 });
+
+describe("BFF com autenticação própria do app", () => {
+  const appConfig: BffSiteConfig = {
+    schemaVersion: 1,
+    site: "garagestack",
+    environment: "production",
+    publicOrigin: "https://fumaresia.teintinu.com",
+    appAuth: true,
+    routes: [
+      { id: "api", method: "GET", path: "/api/auth/*", service: "garagestack-api", auth: "app" },
+      { id: "api-post", method: "POST", path: "/api/vehicles/*", service: "garagestack-api", auth: "app" },
+      { id: "hubs", method: "GET", path: "/hubs/*", service: "garagestack-api", auth: "app" },
+    ],
+  };
+
+  function appRequest(pathname: string, init: RequestInit = {}) {
+    return new Request(`https://fumaresia.teintinu.com${pathname}`, init);
+  }
+
+  test("encaminha cookie e Authorization, usa X-Service-Token e devolve Set-Cookie/Location", async () => {
+    let seen: Headers | undefined;
+    const runtime = createBffRuntime({
+      config: appConfig,
+      backendBaseUrl: "https://gateway.garage.test",
+      gatewayToken,
+      sessionSecret,
+      edgeIdentitySecret: identitySecret,
+      fetchImpl: (async (_input: RequestInfo | URL, init?: RequestInit) => {
+        seen = init?.headers as Headers;
+        return new Response(null, {
+          status: 302,
+          headers: {
+            location: "https://accounts.google.com/o/oauth2/v2/auth?x=1",
+            "set-cookie": "GarageStack.Auth=novo; Path=/; HttpOnly; Secure; SameSite=Strict",
+          },
+        });
+      }) as unknown as typeof fetch,
+    });
+    const response = await runtime.handle(appRequest("/api/auth/oidc/login?returnUrl=%2F", {
+      headers: { cookie: "GarageStack.Auth=antigo", authorization: "Bearer token-do-iphone" },
+    }));
+    expect(response.status).toBe(302);
+    expect(response.headers.get("location")).toContain("accounts.google.com");
+    expect(response.headers.get("set-cookie")).toContain("GarageStack.Auth=novo");
+    expect(seen?.get("cookie")).toBe("GarageStack.Auth=antigo");
+    expect(seen?.get("authorization")).toBe("Bearer token-do-iphone");
+    expect(seen?.get("x-service-token")).toBe(gatewayToken);
+    expect(seen?.get("x-bff-identity")).toBeNull();
+    expect(seen?.get("x-forwarded-host")).toBe("fumaresia.teintinu.com");
+  });
+
+  test("mutação sem sessão/origem do BFF segue para o app; o backend decide CSRF", async () => {
+    let seen: Headers | undefined;
+    const runtime = createBffRuntime({
+      config: appConfig,
+      backendBaseUrl: "https://gateway.garage.test",
+      gatewayToken,
+      sessionSecret,
+      edgeIdentitySecret: identitySecret,
+      fetchImpl: (async (_input: RequestInfo | URL, init?: RequestInit) => {
+        seen = init?.headers as Headers;
+        return Response.json({ ok: true });
+      }) as unknown as typeof fetch,
+    });
+    const response = await runtime.handle(appRequest("/api/vehicles/VIN/commands/lock", {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie: "GarageStack.Auth=sessao" },
+      body: "{}",
+    }));
+    expect(response.status).toBe(200);
+    expect(seen?.get("cookie")).toBe("GarageStack.Auth=sessao");
+  });
+
+  test("rota app exige appAuth e appAuth não convive com rota de sessão", () => {
+    const { appAuth: _ignored, ...withoutFlag } = appConfig;
+    expect(() => validateSiteConfig(withoutFlag)).toThrow("appAuth");
+    expect(() => validateSiteConfig({
+      ...appConfig,
+      routes: [...appConfig.routes!, { id: "chat", method: "POST", path: "/api/chat", service: "garagestack-api", auth: "session" }],
+    })).toThrow("todas as rotas");
+    expect(() => validateSiteConfig({
+      ...appConfig,
+      routes: [{ id: "api", method: "GET", path: "/api/*", service: "garagestack-api", auth: "public" }],
+    })).toThrow("caminho inválido");
+  });
+
+  test("edge-auth aceita rota app explícita e valida o token de serviço por X-Service-Token", async () => {
+    const digest = await sha256Hex(gatewayToken);
+    const handler = createEdgeAuthHandler({
+      consumers: [{
+        id: "garagestack-production-bff",
+        site: "garagestack",
+        environment: "production",
+        tokenSha256: digest,
+        identitySigningSecret: identitySecret,
+        routes: [{ method: "GET", path: "/api/auth/*" }],
+        ticketRoutes: [],
+      }],
+      ticketTtlSeconds: 60,
+      ticketSigningSecret: "t".repeat(40),
+    });
+    const allowed = await handler(new Request("http://edge/validate", {
+      headers: {
+        "x-service-token": gatewayToken,
+        "x-forwarded-method": "GET",
+        "x-forwarded-uri": "/api/auth/me",
+      },
+    }));
+    expect(allowed.status).toBe(200);
+    const denied = await handler(new Request("http://edge/validate", {
+      headers: {
+        "x-service-token": gatewayToken,
+        "x-forwarded-method": "GET",
+        "x-forwarded-uri": "/outra",
+      },
+    }));
+    expect(denied.status).toBe(403);
+    expect(() => createEdgeAuthHandler({
+      consumers: [{
+        id: "x-production-bff", site: "x", environment: "production",
+        tokenSha256: digest, identitySigningSecret: identitySecret,
+        routes: [{ method: "GET", path: "/api/*" }], ticketRoutes: [],
+      }],
+      ticketTtlSeconds: 60,
+      ticketSigningSecret: "t".repeat(40),
+    })).toThrow("rota ampla");
+  });
+});
