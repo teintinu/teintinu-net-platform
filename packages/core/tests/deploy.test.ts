@@ -169,7 +169,8 @@ describe("requisitos de ambiente do BFF", () => {
     expect(bffEnvironmentRequirements(ecovila, "dev").required).not.toContain("BFF_DEV_LOGIN_TOKEN");
     expect(bffEnvironmentRequirements(portal, "dev").required).not.toContain("BFF_DEV_LOGIN_TOKEN");
     expect(bffEnvironmentRequirements(portal, "dev").required).toContain("VITE_GOOGLE_CLIENT_ID");
-    expect(bffEnvironmentRequirements(portal, "dev").required).toContain("BFF_BASIC_AUTH_PASSWORD");
+    expect(bffEnvironmentRequirements(portal, "dev").required).not.toContain("BFF_BASIC_AUTH_PASSWORD");
+    expect(portal.bff.basicAuthInDev).toBeUndefined();
     expect(bffEnvironmentRequirements(portal, "production").required).toContain("VITE_GOOGLE_CLIENT_ID");
     expect(bffEnvironmentRequirements(portal, "production").required).not.toContain("BFF_BASIC_AUTH_PASSWORD");
     const withSession = structuredClone(portal);

@@ -23,8 +23,9 @@ alterar dados ou schema de produção:
   verificação continuam próprios do dev;
 - uma NetworkPolicy permite apenas DNS, intra-namespace, `portal:27017/6379`
 (e `11434` para um eventual LLM local) e saída pública em 80/443/587/993/8082;
-- a API/UI dev fica atrás de Basic Auth (`BFF_BASIC_AUTH_USER`/`PASSWORD`); o
-  domínio temporário do Hostinger só atende health/root e não acessa dados;
+- a API/UI dev usa o login próprio do Portal (Google, PostoSocial ou UC2B); o
+  Basic Auth do BFF foi removido em 31/12/2026. O domínio temporário do
+  Hostinger só atende health/root e não acessa dados;
 - foi feito backup do Mongo de produção antes da mudança; a cópia local e a do
   control plane são restritas. Rotacionar uma credencial externa exige atualizar
   produção e este Secret de dev juntos.

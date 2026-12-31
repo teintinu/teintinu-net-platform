@@ -128,14 +128,14 @@ Quando os BFFs de `dev` forem implantados, os nomes previstos são:
   `https://dev.portal-cvv.teintinu.com` (e, em produção,
   `https://portal-cvv.teintinu.com`) em “Origens JavaScript autorizadas”; sem
   isso o login falha com erro de origem mesmo com o client ID presente.
-- `BFF_BASIC_AUTH_USER` e `BFF_BASIC_AUTH_PASSWORD` (Portal CVV dev): barreira
-  Basic Auth do BFF, obrigatória em dev pelo manifesto. O usuário pode ser
-  `cvv-dev`; a senha precisa de pelo menos 16 caracteres e fica somente no
-  hPanel e no cofre. O domínio `dev.portal-cvv.teintinu.com` é de segundo nível
-  e não é coberto pelo Universal SSL `*.teintinu.com`; por isso Cloudflare
-  Access não é aplicável sem certificado avançado, e a proteção equivalente é
-  feita no próprio BFF. O domínio temporário do Hostinger continua respondendo
-  a `/health` para a sonda, mas não atende APIs/assets.
+- `BFF_BASIC_AUTH_USER` e `BFF_BASIC_AUTH_PASSWORD`: recurso opcional do BFF
+  para dev, não usado pelo Portal CVV desde 31/12/2026. O Basic Auth ficava
+  antes do login do Portal e foi removido para o app abrir direto no login
+  próprio (Google, PostoSocial ou UC2B). O domínio `dev.portal-cvv.teintinu.com`
+  é de segundo nível e não é coberto pelo Universal SSL `*.teintinu.com`;
+  Cloudflare Access segue inaplicável sem certificado avançado. O domínio
+  temporário do Hostinger continua respondendo a `/health` para a sonda, mas
+  não atende APIs/assets.
 
 Todos os valores ficam no hPanel ou no Kubernetes Secret do namespace de dev —
 nunca no Git, nunca nas tools do DSH. `BFF_GATEWAY_TOKEN`, `BFF_SESSION_SECRET`

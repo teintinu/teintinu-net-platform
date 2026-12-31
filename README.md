@@ -12,8 +12,7 @@ Ele não é carregado pelo gerenciador legado nem altera os serviços atuais por
 - backend: contrato no manifesto do site, build por SHA e deploy em Kubernetes antes do BFF;
 - dev separado: manifestos e contratos por ambiente, sem criar tags `v1.0.0` e
   sem tocar no legado; o Portal CVV dev é a exceção formal que compartilha
-  Mongo/Redis e integrações externas com a produção, com trava de migrations e
-  Basic Auth.
+  Mongo/Redis e integrações externas com a produção, com trava de migrations.
 
 ### Escopo da migração
 
@@ -37,9 +36,10 @@ ativos. As tags `v1.0.0` não foram criadas.
 O Portal CVV dev compartilha o Mongo `portal`, o Redis `redis.portal` e as
 credenciais externas de produção (SMTP, WhatsApp/Instagram, LLM/STT, GRCVV,
 PostoSocial/UC2B) por decisão explícita do usuário em 30/12/2026. O backend
-roda com `PORTAL_SKIP_MIGRATIONS=1`, o JWT/VERIFY continuam próprios do dev e a
-borda dev exige Basic Auth; o domínio temporário do Hostinger não acessa
-APIs/assets. O backup do Mongo de produção foi feito antes da mudança. Detalhes
+roda com `PORTAL_SKIP_MIGRATIONS=1` e o JWT/VERIFY continuam próprios do dev; a
+autenticação da UI/API é o login próprio do Portal (Google, PostoSocial ou UC2B),
+sem Basic Auth do BFF. O domínio temporário do Hostinger não acessa APIs/assets.
+O backup do Mongo de produção foi feito antes da mudança. Detalhes
 e o checklist de secrets estão em [docs/implementation-status.md](docs/implementation-status.md)
 e [docs/checklist-secrets.md](docs/checklist-secrets.md).
 

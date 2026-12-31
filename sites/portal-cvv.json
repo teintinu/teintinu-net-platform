@@ -22,8 +22,7 @@
   "bff": {
     "runtime": "bun",
     "allowAnonymousTicketInDev": true,
-    "basicAuthInDev": true,
-    "secrets": ["BFF_GATEWAY_TOKEN", "BFF_SESSION_SECRET", "EDGE_IDENTITY_SECRET", "BFF_BASIC_AUTH_PASSWORD", "OIDC_CLIENT_SECRET"],
+    "secrets": ["BFF_GATEWAY_TOKEN", "BFF_SESSION_SECRET", "EDGE_IDENTITY_SECRET", "OIDC_CLIENT_SECRET"],
     "build": {
       "rootDirectory": "portal",
       "bffDirectory": "hostinger-bff",
@@ -81,6 +80,6 @@
     "Webhooks WhatsApp/Instagram e rotas administrativas não passam pelo BFF.",
     "As rotas HTTP acima são as que o frontend realmente chama; login e comandos usam o WebSocket CQRS. O softphone autentica o heartbeat/encerrar por x-login-188 e o download de ajuda por x-user-id, então o BFF não deve exigir sessão própria nessas rotas.",
     "Em dev o BFF emite o ticket sem sessão BFF (allowAnonymousTicketInDev) porque a autenticação do portal ocorre no protocolo WebSocket; em produção o ticket continua exigindo sessão.",
-    "Exceção de isolamento desde 30/12/2026: o dev compartilha Mongo/Redis e credenciais externas de produção, com PORTAL_SKIP_MIGRATIONS=1, allowlist de egress e Basic Auth (basicAuthInDev). Isso é uma decisão explícita do usuário e não deve ser copiada para outros sites."
+    "Exceção de isolamento desde 30/12/2026: o dev compartilha Mongo/Redis e credenciais externas de produção, com PORTAL_SKIP_MIGRATIONS=1 e allowlist de egress. O Basic Auth do BFF, que ficava antes do login do Portal, foi removido em 31/12/2026 para o app abrir direto no login próprio (Google/PostoSocial/UC2B). Isso é uma decisão explícita do usuário e não deve ser copiada para outros sites."
   ]
 }

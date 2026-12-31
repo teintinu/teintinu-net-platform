@@ -39,7 +39,7 @@
 ## Decisões de escopo dos ambientes
 
 - **Portal CVV é o único dev ativo** em `dev.portal-cvv.teintinu.com`, `gw-portal-cvv-dev.teintinu.com` e `ws-portal-cvv-dev.teintinu.com`.
-- **O Portal CVV dev compartilha produção por decisão explícita do usuário (30/12/2026):** Mongo `portal`, Redis `portal` e credenciais reais dos serviços externos; `PORTAL_SKIP_MIGRATIONS=1`; Basic Auth no BFF; backup do Mongo feito antes.
+- **O Portal CVV dev compartilha produção por decisão explícita do usuário (30/12/2026):** Mongo `portal`, Redis `portal` e credenciais reais dos serviços externos; `PORTAL_SKIP_MIGRATIONS=1`; backup do Mongo feito antes. O login é o próprio do Portal (Google, PostoSocial ou UC2B); o Basic Auth do BFF foi removido em 31/12/2026 para não anteceder o login do app.
 - **GarageStack e Ecovila não têm dev.** Foram desligados; o carro aceita uma única conexão SAIC por vez. Os manifests mantêm o bloco de demo apenas para referência, sem provisionamento.
 - **Fora do escopo:** GPS, UPR Explicação e Fred não recebem alterações deste projeto.
 
@@ -57,7 +57,7 @@
 - `edge-system`: `edge-auth` **1/1** com **3 consumidores** (`portal-cvv-dev-bff`, `ecovila-production-bff`, `garagestack-production-bff`), `cloudflared` **2/2**.
 - `ecovila`: `ecovila-api` 1/1 (tag 1.0.0), `ecovila` legado 0/0, `mongo-0` 1/1.
 - `garagestack`: `garagestack-api` 1/1 (tag 1.0.0), `worker` 1/1 (tag 1.0.0), `api` e `frontend` legados 0/0, `postgres-0`, `mosquitto` e `saic-mqtt-gateway` preservados.
-- `portal-cvv-dev`: backend dev 3/3 com Basic Auth e Mongo/Redis de produção.
+- `portal-cvv-dev`: backend dev 3/3 com Mongo/Redis de produção; autenticação pelo login próprio do Portal.
 - Imagens importadas diretamente no containerd dos dois nós; token `gh` sem `write:packages`.
 
 ### Hostinger
@@ -77,7 +77,7 @@
 
 - **Ecovila:** `/health` 200 (`site: ecovila, environment: production`), SPA e `/api/content/pages` 200, chat real via BFF → `PRODUCAO OK`; health permaneceu 200 após desligar o legado; chats de smoke removidos.
 - **GarageStack:** `/health` 200, SPA titular `GarageStack`, OIDC 302 para Google com `redirect_uri=https://fumaresia.teintinu.com/api/auth/oidc/callback` e `Set-Cookie` de nonce/correlação, 401 sem credencial, device token 200 em `/api/vehicles`, `/api/auth/me` e status, notificações 200 (`/api/settings` 403 é esperado para device token sem account key), `negotiate` 200 e WebSocket SignalR real com handshake `{}` pelo BFF.
-- **Portal dev:** `/ready` com Mongo/Redis ok, API via Basic Auth, domínio temporário bloqueando APIs e `/health` 200, ticket/WS abrindo.
+- **Portal dev:** `/ready` com Mongo/Redis ok, domínio temporário bloqueando APIs e `/health` 200, ticket/WS abrindo; o app abre no login próprio (Google/PostoSocial/UC2B), sem Basic Auth do BFF.
 - **Legado:** rollback documentado; recursos não excluídos.
 
 ## Pendências reais
@@ -86,7 +86,7 @@
 2. **Worker:** a imagem antiga reiniciava a cada ~90s por exit 139; o Worker novo teve um único exit 139 no start e ficou estável nos 5+ min seguintes, com `/api/health` saudável. Monitorar 24h e investigar o crash (kernels 7.0 / runtime) se reaparecer.
 3. **CI:** os runners hospedados do GitHub voltaram a funcionar (`Platform checks`, `Publicar imagem do BFF` e `build-gateway` verdes em 30/12/2026). Faltam secrets/variables (0 no repositório da plataforma e nos apps) e chamadores dos workflows reutilizáveis de deploy/rollback nos repositórios dos apps. O MCP do Cloudflare não pode emitir tokens (`/user/tokens` e `/accounts/.../tokens` retornam 403); o MCP do Hostinger expõe apenas tokens de e-mail/IA Router. Para fechar o CI, criar `CLOUDFLARE_API_TOKEN` no painel Cloudflare e `HOSTINGER_API_TOKEN` no hPanel, além de `KUBE_*`, `GHCR_PULL_TOKEN` e variables; a operação direta via MCP/SSH continua sendo o caminho validado.
 4. **Portal CVV produção 1.0.0:** continua no legado; PR #52 aguarda decisão. Não criar tag.
-5. **Secrets/rotação:** guardar `BFF_BASIC_AUTH_PASSWORD` do Portal dev no cofre; rotacionar credenciais externas compartilhadas exige atualizar `portal-env` e `portal-cvv-dev-external` juntos.
+5. **Secrets/rotação:** rotacionar credenciais externas compartilhadas exige atualizar `portal-env` e `portal-cvv-dev-external` juntos.
 6. **Limpeza opcional:** remover `BFF_DEV_LOGIN_TOKEN` sem uso e environments `dev` obsoletos de Ecovila/GarageStack.
 
 ## Comandos verificados

@@ -17,8 +17,6 @@ GitHub Environments ou cofre. `✅` presente, `❌` ausente, `⚪` presente mas 
 | `BACKEND_BASE_URL` | ✅ | `https://gw-portal-cvv-dev.teintinu.com`; não é segredo |
 | `VITE_WS_URL` | ✅ | `wss://ws-portal-cvv-dev.teintinu.com/ws`; build-time |
 | `VITE_GOOGLE_CLIENT_ID` | ✅ | Client ID público; build-time; adicionado nesta rodada |
-| `BFF_BASIC_AUTH_USER` | ✅ | Usuário do gate Basic Auth dev; não é segredo |
-| `BFF_BASIC_AUTH_PASSWORD` | ✅ | Novo segredo do gate Basic Auth; guardar no cofre |
 | `BFF_DEV_LOGIN_TOKEN` | ⚪ | Ainda cadastrado, mas o BFF do Portal não tem rota `auth: session`; pode ser removido |
 
 O OAuth Web Client do Google está autorizado para
@@ -45,11 +43,12 @@ O backend dev usa `mongo.portal`/`portal` e `redis.portal`, com
 `PORTAL_SKIP_MIGRATIONS=1`. As credenciais externas compartilhadas devem ser
 rotacionadas em produção e neste Secret ao mesmo tempo.
 
-**Segurança:** `dev.portal-cvv` está com Basic Auth no BFF. Cloudflare Access
-foi descartado para este hostname porque ele é de segundo nível e o Universal
-SSL `*.teintinu.com` não cobre `dev.portal-cvv.teintinu.com`; torná-lo proxied
-quebra o TLS. O domínio temporário do Hostinger só responde health/root e não
-atende APIs/assets.
+**Segurança:** o Basic Auth do BFF foi removido em 31/12/2026 para o app abrir
+direto no login próprio do Portal (Google, PostoSocial ou UC2B); ele ficava
+antes do login e bloqueava a experiência esperada. Cloudflare Access segue
+inaplicável a este hostname de segundo nível (Universal SSL não cobre
+`dev.portal-cvv.teintinu.com` e o proxy quebra TLS). O domínio temporário do
+Hostinger só responde health/root e não atende APIs/assets.
 
 ## 2. Portal CVV produção
 
@@ -168,16 +167,14 @@ O runner do GitHub Actions também está indisponível (jobs `queued`), o que n�
 
 ## Prioridade imediata
 
-1. Guardar `BFF_BASIC_AUTH_PASSWORD` do Portal dev no cofre fora do Git; o valor
-   atual está em arquivo local temporário com permissão restrita.
-2. Login Google real do GarageStack confirmado pelo proprietário em 30/12/2026.
+1. Login Google real do GarageStack confirmado pelo proprietário em 30/12/2026.
    Observar o Worker por 24h (exit 139 isolado no start; estável depois).
-3. Validar o login Google real em `dev.portal-cvv` com uma conta Google.
-4. Runners hospedados do GitHub já funcionam. Faltam `HOSTINGER_API_TOKEN`
+2. Validar o login Google real em `dev.portal-cvv` com uma conta Google.
+3. Runners hospedados do GitHub já funcionam. Faltam `HOSTINGER_API_TOKEN`
    (hPanel) e `CLOUDFLARE_API_TOKEN` (painel Cloudflare), variables Cloudflare,
    `KUBE_*`/`GHCR_PULL_TOKEN` e workflows chamadores do deploy reutilizável nos
    apps; os MCPs não emitem esses tokens de conta.
-5. Portal CVV produção 1.0.0: decisão pendente; não criar tag nem mexer no
+4. Portal CVV produção 1.0.0: decisão pendente; não criar tag nem mexer no
    legado sem autorização.
-6. Rotação de credenciais compartilhadas do Portal exige atualizar
+5. Rotação de credenciais compartilhadas do Portal exige atualizar
    `portal-env` e `portal-cvv-dev-external` juntos.
